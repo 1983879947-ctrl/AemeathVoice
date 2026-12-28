@@ -1,193 +1,64 @@
-# 安装指南
+# Windows 安装指南
 
-本指南详细介绍 Aemeath Voice 模型的安装步骤。
+[返回首页](../README.md) · [网页和命令行](USAGE.md) · [常见问题](TROUBLESHOOTING.md)
 
-## 目录
+以下命令在 PowerShell 中执行。验证环境为 Windows、Python 3.11、PyTorch 2.11.0+cu128、NVIDIA RTX 5070 Ti Laptop GPU。可复用已有环境。项目自带精简推理代码，无需另行克隆完整的 GPT-SoVITS。
 
-1. [环境要求](#环境要求)
-2. [安装 GPT-SoVITS](#安装-gpt-sovits)
-3. [下载预训练模型](#下载预训练模型)
-4. [部署 Aemeath Voice](#部署-aemeath-voice)
-5. [Python 3.12 兼容性问题](#python-312-兼容性问题)
-6. [验证安装](#验证安装)
+## 1. 获取角色权重
 
----
+安装 [Git](https://git-scm.com/download/win)、[Git LFS](https://git-lfs.com/) 和 Python 3.11，然后执行以下命令。
 
-## 环境要求
-
-| 项目 | 要求 |
-|------|------|
-| 操作系统 | Windows 10/11, Linux, macOS |
-| Python | 3.10 / 3.11（推荐），3.12（需打补丁） |
-| GPU | NVIDIA GPU（推荐），显存 ≥ 6GB |
-| CUDA | 12.x（与 PyTorch 2.1+ 匹配） |
-| 内存 | ≥ 8GB |
-| 硬盘 | ≥ 10GB（包含预训练模型） |
-
-### Windows + RTX 50 系用户特别提示
-
-如果你使用的是 RTX 5070 Ti / 5080 / 5090 等 50 系显卡：
-- 必须使用 PyTorch 2.7+（支持 sm_120 架构）
-- 建议 Python 3.12.10
-
----
-
-## 安装 GPT-SoVITS
-
-### 1. 克隆官方仓库
-
-```bash
-git clone https://github.com/RVC-Boss/GPT-SoVITS.git
-cd GPT-SoVITS
-```
-
-### 2. 创建虚拟环境
-
-**Windows**：
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+git lfs install
+git clone https://github.com/1983879947-ctrl/AemeathVoice.git
+cd AemeathVoice
+git lfs pull
+py -3.11 scripts/verify_models.py
 ```
 
-**Linux/macOS**：
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
+已有仓库可以在项目根目录运行 `git pull --ff-only`、`git lfs pull`，再运行校验脚本。它会核对 R2、E20 两组权重和对应参考音频的大小与 SHA-256，共六项。只检查 R2 可加 `--profile r2`。如果权重只有一百多字节，请检查 Git LFS。
 
-### 3. 安装 PyTorch（CUDA 12.x）
+## 2. 准备 Python 环境
 
-```bash
-# CUDA 12.x
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-
-# CUDA 12.8（50 系显卡推荐）
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
-```
-
-### 4. 安装 GPT-SoVITS 依赖
-
-```bash
-pip install -r requirements.txt
-pip install -r requirements_extra.txt  # GPT-SoVITS 额外依赖
-```
-
----
-
-## 下载预训练模型
-
-Aemeath Voice 是**微调模型**，必须配合 GPT-SoVITS 官方预训练底座使用。
-
-### 方法一：从官方仓库下载（推荐）
-
-1. 访问 [GPT-SoVITS 官方文档](https://github.com/RVC-Boss/GPT-SoVITS)
-2. 下载以下文件到 `GPT-SoVITS/GPT_SoVITS/pretrained_models/`：
-   - `s1bert25hz-5kh-longer-epoch=12-step=369668.ckpt` (约 700MB)
-   - `s2G2333k.pth` (约 600MB)
-   - `chinese-roberta-wwm-ext-large/` (约 1.3GB)
-   - `chinese-hubert-base/` (约 360MB)
-3. 下载 `G2PWModel` 模型到 `GPT-SoVITS/GPT_SoVITS/text/G2PWModel/` (约 610MB)
-
-### 方法二：使用一键下载脚本
-
-GPT-SoVITS 提供了一键脚本：
-```bash
-python download_models.bat  # Windows
-bash download_models.sh     # Linux/macOS
-```
-
----
-
-## 部署 Aemeath Voice
-
-把本项目的关键目录复制到 GPT-SoVITS 仓库根目录：
-
-### 方法一：直接复制
-
-```bash
-# 在 AemeathVoice 项目根目录执行
-cp -r models/ ../GPT-SoVITS/
-cp -r scripts/ ../GPT-SoVITS/
-cp -r examples/ ../GPT-SoVITS/
-```
-
-### 方法二：符号链接（推荐，便于模型更新）
-
-**Windows（PowerShell，需管理员）**：
 ```powershell
-New-Item -ItemType SymbolicLink -Path "..\GPT-SoVITS\models" -Target "$PWD\models"
-New-Item -ItemType SymbolicLink -Path "..\GPT-SoVITS\scripts" -Target "$PWD\scripts"
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-**Linux/macOS**：
-```bash
-ln -s "$(pwd)/models" ../GPT-SoVITS/models
-ln -s "$(pwd)/scripts" ../GPT-SoVITS/scripts
+上述示例使用 CUDA 12.8 的 PyTorch 轮子。其他环境请按 [PyTorch 安装指引](https://pytorch.org/get-started/locally/) 选择匹配的构建。无 CUDA 时服务会尝试用 CPU，速度会慢一些。本轮验证使用 CUDA。
+
+## 3. 准备中文通用模型
+
+除了仓库里的角色权重，推理还需要中文 RoBERTa 和 HuBERT。两者来自 [GPT-SoVITS 通用预训练模型](https://huggingface.co/lj1995/GPT-SoVITS/tree/main)。在仓库根目录运行以下命令只下载这两个目录。
+
+```powershell
+.\.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='lj1995/GPT-SoVITS', allow_patterns=['chinese-hubert-base/*', 'chinese-roberta-wwm-ext-large/*'], local_dir='AemeathVoice_Portable/models/pretrained')"
 ```
 
----
+也可以从已有安装复制 [chinese-hubert-base](https://huggingface.co/lj1995/GPT-SoVITS/tree/main/chinese-hubert-base) 和 [chinese-roberta-wwm-ext-large](https://huggingface.co/lj1995/GPT-SoVITS/tree/main/chinese-roberta-wwm-ext-large) 的完整目录，包括配置、权重和分词文件。已有 `models/pretrained/` 时服务会优先从那里读取，请将两个目录放在同一位置。
 
-## Python 3.12 兼容性问题
+**建议启用 G2PW**，有助于处理中文多音字。可以单独下载旧版的 [G2PW 文本资源分卷](https://github.com/1983879947-ctrl/AemeathVoice/releases/download/v1.0.0/AemeathVoice_v1.0.0_part3_g2pw_text.zip)，将其中的 `text/G2PWModel` 目录放到 `AemeathVoice_Portable/text/` 下。没有这组文件时会使用 pypinyin。R2 的试听和 19 句评测均使用了 G2PW。
 
-GPT-SoVITS 本身在 Python 3.12 上有一些兼容性问题。本项目已包含必要补丁：
-
-### 问题 1：`jieba_fast` 未适配 Python 3.12
-
-**症状**：
-```
-ModuleNotFoundError: No module named 'jieba_fast'
-```
-
-**修复**：项目脚本（`aemeath_say.py`）已自动 monkey-patch，使用 `jieba` 替代。
-
-### 问题 2：NLTK 资源缺失
-
-**症状**：
-```
-Resource cmudict not found.
-Resource averaged_perceptron_tagger_eng not found.
+```text
+AemeathVoice_Portable/
+├── models/pretrained/
+│   ├── chinese-hubert-base/
+│   └── chinese-roberta-wwm-ext-large/
+└── text/G2PWModel/
+    ├── g2pW.onnx
+    └── … 其他配置和词表
 ```
 
-**修复**：脚本会自动复制/下载缺失资源。也可手动执行：
-```bash
-python -c "import nltk; nltk.download('cmudict'); nltk.download('averaged_perceptron_tagger_eng')"
+## 4. 启动并确认模型
+
+双击 `start.bat`，或者在项目根目录运行下列命令。
+
+```powershell
+.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py --open
 ```
 
-### 问题 3：torchcodec DLL 错误
+启动器优先使用 `.venv`，其次查找便携 Python，最后调用 `py -3.11`。首次加载需等待一段时间。打开 [控制台](http://127.0.0.1:9880/) 输入一句中文，在 [健康检查](http://127.0.0.1:9880/health) 确认 `model` 为 `aemeath-r2-s1e4-s2e8`、`reference` 为 `story_153.wav`。
 
-**症状**：
-```
-OSError: [WinError 126] 找不到指定的模块。Error loading "torchcodec" or "ffmpeg"
-```
-
-**修复**：脚本使用 `soundfile` 库替代 `torchaudio.load`，无需额外操作。
-
-### 问题 4：PyTorch 2.6+ `weights_only=True` 错误
-
-**症状**：
-```
-_pickle.UnpicklingError: Weights only load failed.
-WeightsUnpickler error: unsupported operand type(s) for //.
-```
-
-**修复**：脚本启动时会自动调用 `torch.serialization.add_safe_globals(...)`。
-
----
-
-## 验证安装
-
-运行以下命令验证一切就绪：
-
-```bash
-cd GPT-SoVITS
-python scripts/aemeath_say.py --text "测试一下爱弥斯的声音"
-```
-
-成功的话会输出：
-```
-加载模型...
-模型加载完成 (15.3s)
-合成完成 (1.2s) -> output.wav (3.5s)
-```
-
-如果遇到错误，请查看 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
+按 `Ctrl+C` 关闭服务。旧模型可用 `start_e20.bat` 或 `--original` 启动。若端口被占用，可加 `--port 9881`。

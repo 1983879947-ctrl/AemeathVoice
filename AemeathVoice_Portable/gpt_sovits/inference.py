@@ -413,7 +413,7 @@ def get_tts_wav(
             top_p=top_p,
             temperature=temperature,
             repetition_penalty=1.35,  # 对齐原版 webui，防重复字成"乱码长音"
-            early_stop_num=600,      # 收紧到 12 秒上限（50Hz*12s），降低失控生成的模糊尾音概率
+            early_stop_num=600,      # R2 的语义帧率为 25 Hz，600 帧约 24 秒
         )
     pred_semantic = pred_semantic[:, -idx:].unsqueeze(dim=0)
     print(f"  T2S 用时: {ttime() - t_1:.2f}s")
@@ -446,8 +446,8 @@ def get_tts_wav(
 if __name__ == "__main__":
     import soundfile as sf
 
-    ref_wav = "../models/reference/basic_121068.wav"
-    prompt = "世界由我守护。目标揭露"
+    ref_wav = "../models/reference/basic_121029.wav"
+    prompt = "和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。"
     text = "你好，我是一行日辉的爱弥斯哦~"
 
     print(f"测试推理: {text}")
@@ -460,5 +460,5 @@ if __name__ == "__main__":
     )
     sr, audio = result[-1]
     out_path = "test_output.wav"
-    sf.write(out_path, audio, sr)
+    sf.write(out_path, audio.astype("float32", copy=False), sr)
     print(f"✅ 输出: {out_path} ({len(audio)/sr:.2f}s)")

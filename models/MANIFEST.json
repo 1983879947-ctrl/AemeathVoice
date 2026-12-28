@@ -1,61 +1,86 @@
 {
   "model_name": "aemeath-voice",
-  "version": "1.0.0",
-  "release_date": "2026-09-02",
+  "version": "1.1.0",
   "framework": "GPT-SoVITS v2",
   "character": "爱弥斯 (Aemeath)",
   "game": "鸣潮 (Wuthering Waves)",
   "language": "zh-CN",
   "files": [
     {
+      "path": "models/r2/aemeathR2-e4.ckpt",
+      "type": "GPT",
+      "size_bytes": 155307026,
+      "sha256": "be381d560f742c73a132ff4d71cf45046c8e32a51ed9024655024a2bc3897655",
+      "epoch": 4
+    },
+    {
+      "path": "models/r2/aemeathR2_e8_s368.pth",
+      "type": "SoVITS",
+      "size_bytes": 84997827,
+      "sha256": "f37044d2c3d54b314da0d4f6834f96c703c6c061799211bc735a32612008daa2",
+      "epoch": 8
+    },
+    {
+      "path": "models/reference/story_153.wav",
+      "type": "reference",
+      "size_bytes": 250028,
+      "sha256": "aa7149a1169533223ff41acfdc77650fc4ec31019d495f587d7ddad991b87298",
+      "transcript": "你就是太严肃想太多啦，才老是沉着脸。",
+      "sample_rate": 32000,
+      "duration_seconds": 3.906
+    },
+    {
       "path": "models/s1/aemeath-e20.ckpt",
-      "type": "GPT semantic model",
-      "size_bytes": 156237824,
-      "size_human": "149 MB",
-      "sha256": "PLACEHOLDER_TO_BE_FILLED_BY_CI",
-      "epoch": 20,
-      "format": "PyTorch Lightning checkpoint"
+      "type": "GPT",
+      "size_bytes": 155313568,
+      "sha256": "f9a9a55db3922ba7c4824461acec7e5a1f552882ba06d4924120a73d6cc4be0b",
+      "epoch": 20
     },
     {
       "path": "models/s2/aemeath_e20.pth",
-      "type": "SoVITS acoustic model (inference weights)",
-      "size_bytes": 85983232,
-      "size_human": "82 MB",
-      "sha256": "PLACEHOLDER_TO_BE_FILLED_BY_CI",
-      "epoch": 20,
-      "format": "PyTorch state dict (half precision)"
+      "type": "SoVITS",
+      "size_bytes": 84994393,
+      "sha256": "15d7da3316f0c12e19d7fc41e04c65d1a148ea0eac63bb37d7868bfd13baef4c",
+      "epoch": 20
     },
     {
-      "path": "models/reference/basic_121068.wav",
-      "type": "Reference audio",
-      "size_bytes": 146432,
-      "size_human": "143 KB",
-      "duration_seconds": 3.38,
+      "path": "models/reference/basic_121029.wav",
+      "type": "reference",
+      "size_bytes": 373820,
+      "sha256": "c32ad45a02f75e05298b777de2983aac5a5c7447616f38581a94e07f8d0afa1b",
+      "transcript": "和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。",
       "sample_rate": 22050,
-      "transcript": "世界由我守护。目标揭露"
+      "duration_seconds": 8.4749
     }
   ],
   "training": {
-    "epochs": 20,
+    "profile": "r2",
+    "train_clips": 183,
+    "train_seconds": 989.228,
+    "validation_clips": 14,
+    "validation_seconds": 66.314,
+    "excluded_clips": 114,
     "batch_size": 4,
-    "learning_rate": "S1: 0.01 -> 0.0001, S2: 0.0001",
-    "total_data_minutes": 25.7,
-    "num_wavs": 192,
-    "gpu": "RTX 5070 Ti 12GB",
-    "training_duration_minutes_per_epoch": "~10"
-  },
-  "metrics": {
-    "s1_loss_epoch_1": 2.09e+3,
-    "s1_loss_epoch_20": 1.05e+3,
-    "s1_loss_improvement_percent": 50,
-    "s1_top3_acc_epoch_1": 0.522,
-    "s1_top3_acc_epoch_20": 0.830,
-    "s1_top3_acc_improvement_percent": 60
+    "s1_epochs": 12,
+    "s2_epochs": 8
   },
   "license": "MIT",
   "usage_restrictions": [
     "Personal learning and research only",
     "No commercial use without authorization from KURO GAMES",
     "Character 'Aemeath' is IP of KURO GAMES"
-  ]
+  ],
+  "default_profile": "r2",
+  "profiles": {
+    "r2": {
+      "gpt": "models/r2/aemeathR2-e4.ckpt",
+      "sovits": "models/r2/aemeathR2_e8_s368.pth",
+      "reference": "models/reference/story_153.wav"
+    },
+    "original": {
+      "gpt": "models/s1/aemeath-e20.ckpt",
+      "sovits": "models/s2/aemeath_e20.pth",
+      "reference": "models/reference/basic_121029.wav"
+    }
+  }
 }

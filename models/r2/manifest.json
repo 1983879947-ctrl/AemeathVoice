@@ -1,0 +1,15 @@
+{
+  "model": "Aemeath R2",
+  "gpt_epoch": 4,
+  "sovits_epoch": 8,
+  "reference": "story_153.wav",
+  "prompt": "你就是太严肃想太多啦，才老是沉着脸。",
+  "train": 183,
+  "validation": 14,
+  "train_seconds": 989.228,
+  "sha256": {
+    "aemeathR2-e4.ckpt": "be381d560f742c73a132ff4d71cf45046c8e32a51ed9024655024a2bc3897655",
+    "aemeathR2_e8_s368.pth": "f37044d2c3d54b314da0d4f6834f96c703c6c061799211bc735a32612008daa2",
+    "story_153.wav": "aa7149a1169533223ff41acfdc77650fc4ec31019d495f587d7ddad991b87298"
+  }
+}

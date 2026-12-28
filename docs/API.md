@@ -1,268 +1,73 @@
-# HTTP API 部署指南
+# HTTP API
 
-Aemeath Voice 可以作为 HTTP 服务运行，方便其他应用集成。
+[安装](INSTALLATION.md)完成后，在仓库根目录运行 `.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py`。默认仅监听 `127.0.0.1:9880`。可加 `--original` 选择 E20，或加 `--port 9881` 修改端口。服务没有鉴权，建议仅在本机使用。
 
-## 启动服务
+## 生成一段中文语音
 
-```bash
-cd GPT-SoVITS
-python scripts/launch_aemeath_api.py
+在另一窗口中用 PowerShell 调用。下例显式发送 UTF-8，避免旧版 PowerShell 把中文转成问号。
+
+```powershell
+$body = @{ text = '你好，我是爱弥斯。今天想和你分享一个小秘密。' } | ConvertTo-Json
+Invoke-RestMethod -Uri 'http://127.0.0.1:9880/tts' -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -OutFile 'aemeath.wav'
 ```
 
-服务默认运行在 `http://localhost:9880`。
+Python 示例只用标准库。
 
-## API 端点
-
-### `POST /tts`
-
-文本转语音。
-
-**请求体**（JSON）：
-```json
-{
-  "text": "你好，我是一行日辉的爱弥斯",
-  "text_language": "zh",
-  "ref_audio_path": "models/reference/basic_121068.wav",
-  "prompt_text": "世界由我守护。目标揭露",
-  "prompt_language": "zh",
-  "top_p": 1,
-  "temperature": 1
-}
-```
-
-**响应**：WAV 音频二进制流
-
-**示例**（curl）：
-```bash
-curl -X POST http://localhost:9880/tts \
-    -H "Content-Type: application/json" \
-    -d '{
-        "text": "你好世界",
-        "text_language": "zh"
-    }' \
-    --output hello.wav
-```
-
-**示例**（Python requests）：
 ```python
-import requests
+import json
+from pathlib import Path
+from urllib.request import Request, urlopen
 
-response = requests.post(
-    "http://localhost:9880/tts",
-    json={
-        "text": "你好，我是一行日辉的爱弥斯",
-        "text_language": "zh",
-        "ref_audio_path": "models/reference/basic_121068.wav",
-        "prompt_text": "世界由我守护。目标揭露",
-        "prompt_language": "zh"
-    }
+base = "http://127.0.0.1:9880"
+with urlopen(base + "/health") as response:
+    print(json.load(response))
+
+payload = {"text": "等雨停了，我想再去看看那片开满鲜花的山坡。"}
+request = Request(
+    base + "/tts",
+    data=json.dumps(payload).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
 )
-
-with open("output.wav", "wb") as f:
-    f.write(response.content)
+with urlopen(request, timeout=120) as response:
+    Path("aemeath.wav").write_bytes(response.read())
 ```
 
-**示例**（JavaScript fetch）：
-```javascript
-const response = await fetch('http://localhost:9880/tts', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-        text: '你好世界',
-        text_language: 'zh'
-    })
-});
+## 服务端点
 
-const blob = await response.blob();
-const url = URL.createObjectURL(blob);
-const audio = new Audio(url);
-audio.play();
-```
+| 请求 | 作用 |
+| --- | --- |
+| `GET /` | 浏览器控制台 |
+| `GET /health` | 服务状态、当前模型、默认参考录音、设备及半精度状态 |
+| `GET /voices` | 服务器参考录音目录中的 WAV 清单，默认参考排在首位 |
+| `POST /tts` | 接收 JSON，成功时返回 `audio/wav`，32 kHz 单声道 |
+| `GET /docs` | 交互式接口文档 |
 
-### `GET /health`
+R2 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版本。
 
-健康检查端点。
-
-**响应**：
 ```json
 {
   "status": "ok",
-  "model": "aemeath-e20",
-  "version": "v2"
+  "model": "aemeath-r2-s1e4-s2e8",
+  "reference": "story_153.wav",
+  "is_half": true,
+  "version": "v2",
+  "device": "cuda"
 }
 ```
 
-### `GET /voices`
+## 合成参数
 
-列出所有可用的参考音频。
+| 参数 | 默认值 | 用途 |
+| --- | --- | --- |
+| `text` | 必填 | 待合成文字，接口最多接收 1000 个字符。单次生成约 24 秒封顶，长文需自行分句 |
+| `text_language` | `zh` | 本轮只验证了中文 |
+| `ref_audio_path` | 当前模型的参考录音 | 可填 `/voices` 列出的文件名或服务端本地绝对路径 |
+| `prompt_text` | 自动匹配内置录音 | 自定义参考录音请填写对应逐字稿 |
+| `prompt_language` | `zh` | 参考录音语言 |
+| `top_k` | `20` | 采样候选数 |
+| `top_p` | `0.6` | 累计概率阈值 |
+| `temperature` | `0.6` | 采样温度 |
 
-**响应**：
-```json
-{
-  "voices": [
-    {
-      "name": "basic_121068.wav",
-      "duration": 3.38,
-      "text": "世界由我守护。目标揭露"
-    },
-    ...
-  ]
-}
-```
+默认仅传 `text` 即可。指定 `"ref_audio_path": "basic_121029.wav"` 只会换参考录音，切换权重需重启服务。响应头 `X-Duration` 和 `X-Latency` 分别记录音频时长和合成耗时，单位均为秒。
 
----
-
-## 部署到生产环境
-
-### 方案一：systemd（Linux）
-
-创建 `/etc/systemd/system/aemeath-api.service`：
-
-```ini
-[Unit]
-Description=Aemeath Voice API
-After=network.target
-
-[Service]
-Type=simple
-User=your-user
-WorkingDirectory=/opt/GPT-SoVITS
-ExecStart=/opt/GPT-SoVITS/venv/bin/python scripts/launch_aemeath_api.py
-Restart=always
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-启用：
-```bash
-sudo systemctl enable aemeath-api
-sudo systemctl start aemeath-api
-```
-
-### 方案二：Docker
-
-```dockerfile
-FROM nvidia/cuda:12.1-runtime-ubuntu22.04
-
-RUN apt-get update && apt-get install -y python3.11 python3-pip git
-
-WORKDIR /app
-RUN git clone https://github.com/RVC-Boss/GPT-SoVITS.git
-
-COPY models/ /app/GPT-SoVITS/models/
-COPY scripts/ /app/GPT-SoVITS/scripts/
-
-WORKDIR /app/GPT-SoVITS
-RUN pip install -r requirements.txt
-
-CMD ["python", "scripts/launch_aemeath_api.py"]
-```
-
-构建并运行：
-```bash
-docker build -t aemeath-voice .
-docker run -p 9880:9880 --gpus all aemeath-voice
-```
-
-### 方案三：Nginx 反向代理 + 守护进程
-
-```nginx
-# /etc/nginx/sites-available/aemeath
-server {
-    listen 80;
-    server_name aemeath.yourdomain.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:9880;
-        proxy_set_header Host $host;
-        proxy_read_timeout 300s;  # 长文本合成可能耗时较久
-    }
-}
-```
-
----
-
-## 性能优化
-
-### 多 worker 并发
-
-默认单 worker。可以通过 gunicorn 启动多 worker（注意：模型加载会消耗较多显存）：
-
-```bash
-pip install gunicorn
-gunicorn -w 2 -k uvicorn.workers.UvicornWorker scripts.inference_api:app
-```
-
-### 异步任务队列
-
-长文本建议异步处理：
-
-```python
-import uuid
-from celery import Celery
-
-app = Celery('aemeath', broker='redis://localhost:6379/0')
-
-@app.task
-def synthesize_task(text, output_id):
-    audio_path = synthesize(text, f"outputs/{output_id}.wav")
-    return audio_path
-```
-
-### 流式响应（开发中）
-
-未来会支持 WebSocket 流式输出，可用于实时对话场景。
-
----
-
-## 安全建议
-
-部署到公网时务必注意：
-
-1. **限流**：防止恶意调用拖垮服务
-   ```python
-   from slowapi import Limiter
-   limiter = Limiter(key_func=lambda: "global")
-   @limiter.limit("10/minute")
-   async def tts(...): ...
-   ```
-
-2. **认证**：避免滥用
-   ```python
-   @app.post("/tts")
-   async def tts(req: TTSRequest, api_key: str = Header(...)):
-       if api_key != "your-secret-key":
-           raise HTTPException(403)
-       ...
-   ```
-
-3. **输入校验**：限制单次文本长度
-   ```python
-   MAX_TEXT_LENGTH = 1000
-   if len(req.text) > MAX_TEXT_LENGTH:
-       raise HTTPException(400, "文本过长")
-   ```
-
----
-
-## 监控
-
-### 简单监控脚本
-
-```bash
-#!/bin/bash
-# monitor.sh
-while true; do
-    if ! curl -s http://localhost:9880/health > /dev/null; then
-        echo "[$(date)] API 异常，尝试重启..."
-        systemctl restart aemeath-api
-    fi
-    sleep 30
-done
-```
-
-### Prometheus + Grafana
-
-API 可以暴露 `/metrics` 端点供 Prometheus 抓取（需要扩展 `inference_api.py`）。
+找不到参考录音会返回 404，缺失自定义录音的逐字稿或参数越界会返回 422。模型未就绪时返回 503。推理失败时返回 500，可查看服务窗口的报错。

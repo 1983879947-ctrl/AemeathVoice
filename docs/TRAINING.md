@@ -1,4 +1,6 @@
-# 从零训练自己的模型
+# 用自己的素材训练模型（历史教程）
+
+> 本文保留早期 GPT-SoVITS 工作流供参考。当前 R2 的素材来源、32 kHz 切片、训练轮次和留出验证指标见 [R2 训练记录](R2.md)。仓库不含原始训练集和完整训练环境。
 
 本指南介绍如何用自己的音频数据训练一个 GPT-SoVITS 语音克隆模型。
 
@@ -242,7 +244,7 @@ torch.save({
 然后跑推理测试：
 
 ```bash
-python scripts/aemeath_say.py --text "训练成功！这是我的声音" --ref-audio wavs/sample.wav
+python scripts/aemeath_say.py --text "训练成功！这是我的声音" --ref-audio wavs/sample.wav --ref-text "请替换为参考录音的实际台词"
 ```
 
 ---

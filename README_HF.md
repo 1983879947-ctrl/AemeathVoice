@@ -1,92 +1,20 @@
 ---
-license: mit
 language:
   - zh
 tags:
   - text-to-speech
-  - tts
-  - voice-clone
-  - chinese
   - gpt-sovits
-  - wuthering-waves
-  - aemeath
-  - character-voice
-datasets:
-  - custom-wav-collection
-metrics:
-  - loss
+  - chinese
 pipeline_tag: text-to-speech
-model_name: Aemeath Voice
+model_name: Aemeath Voice R2
 ---
 
-# 🎤 Aemeath Voice (爱弥斯语音模型)
+# Aemeath Voice R2 · 爱弥斯中文语音
 
-基于 GPT-SoVITS v2 训练的《鸣潮》游戏角色"爱弥斯"中文语音克隆模型。
+此文件为模型卡。角色权重通过 [GitHub 仓库](https://github.com/1983879947-ctrl/AemeathVoice) 的 Git LFS 提供。安装方法见[源码版指南](https://github.com/1983879947-ctrl/AemeathVoice/blob/main/docs/INSTALLATION.md)。
 
-> 🤖 本文件是 Hugging Face 模型页面专用 README（带 YAML frontmatter），GitHub 主页请看主仓库的 [README.md](https://github.com/your-username/AemeathVoice/blob/main/README.md)
+模型以 GPT-SoVITS v2 为底座，在 183 条约 16 分 29 秒的中文剧情对白上微调。另留 14 条用于验证。推理选用 S1 第 4 轮和 S2 第 8 轮，搭配 `story_153.wav`，参考文字为“你就是太严肃想太多啦，才老是沉着脸。”
 
-## ✨ 简介
+适合中文短句实验。长段落应手动切分，注意短尾词漏读、个别发音含混、句内音量变化和电子音。详见[评测方法和示例](https://github.com/1983879947-ctrl/AemeathVoice/blob/main/docs/R2.md)。
 
-- 🎯 **训练数据**：192 条爱弥斯游戏台词（25.7 分钟）
-- 🧠 **训练轮次**：20 epochs（S1 loss 下降 50%，top-3 准确率提升 60%）
-- 🗣️ **音色特点**：温柔知性的少女音，适合朗诵 / 念长文本
-- 🚀 **开箱即用**：CLI / Python / HTTP API 三种调用方式
-
-## 📦 文件清单
-
-| 文件 | 大小 | 说明 |
-|------|------|------|
-| `models/s1/aemeath-e20.ckpt` | 149 MB | GPT 语义模型（20 epoch） |
-| `models/s2/aemeath_e20.pth` | 82 MB | SoVITS 推理权重（half precision） |
-| `models/reference/basic_121068.wav` | 568 KB | 参考音频（3.38 秒，战斗台词） |
-
-## 🚀 快速使用
-
-### 1. 安装依赖
-
-```bash
-pip install huggingface_hub gpt_sovits  # 详见主仓库
-```
-
-### 2. 一键下载 + 运行
-
-```bash
-# 从 Hugging Face 下载模型
-git clone https://huggingface.co/your-username/aemeath-voice
-cd aemeath-voice
-
-# 或者用 huggingface_hub
-pip install huggingface_hub
-python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='your-username/aemeath-voice', local_dir='./models')"
-```
-
-### 3. 调用推理
-
-```python
-# 用 transformers / huggingface_hub 一行代码调用
-# 详见主仓库: https://github.com/your-username/AemeathVoice
-```
-
-## 📊 训练指标
-
-| 指标 | Epoch 1 | Epoch 20 | 提升 |
-|------|---------|----------|------|
-| S1 Loss | 2.09e+3 | **1.05e+3** | ↓ 50% |
-| S1 Top-3 Acc | 0.522 | **0.830** | ↑ 60% |
-
-## ⚖️ 版权
-
-- 角色"爱弥斯"是库洛游戏的知识产权
-- 本模型仅供个人学习与研究使用
-- 不得用于商业用途
-
-## 🙏 致谢
-
-- [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) - 训练框架
-- [库洛游戏 / KURO GAMES](https://www.kurogames.com/) - 《鸣潮》游戏开发
-
-## 📞 链接
-
-- 🐙 主仓库：https://github.com/your-username/AemeathVoice
-- 📖 详细文档：见主仓库 `docs/` 目录
-- 🐛 问题反馈：GitHub Issues
+由一行日辉发起，供个人学习研究。游戏角色与相关音频的权利归相应权利人所有，请勿商用或冒充官方。

@@ -83,3 +83,8 @@ AemeathVoice_Portable/text/
 
 # 精简版测试音频（*.wav 全局规则已覆盖，显式列出以防遗漏）
 AemeathVoice_Portable/*.wav
+
+# Local originals and optional base models. Publish only the prepared r2 weights.
+/models/local_r2/
+/models/pretrained/
+/text/G2PWModel/

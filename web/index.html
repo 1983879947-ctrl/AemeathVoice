@@ -198,7 +198,7 @@ async function checkHealth() {
     const j = await r.json();
     if (j.status === 'ok') {
       statusEl.className = 'status ok';
-      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.device}${j.is_half ? ' · 半精度' : ''}`;
+      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? ' · 半精度' : ''}`;
       synthBtn.disabled = false;
     } else {
       throw new Error(j.message || 'API 未就绪');

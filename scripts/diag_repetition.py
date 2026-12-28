@@ -4,10 +4,11 @@ import sys
 import time
 from pathlib import Path
 
-PORTABLE = Path(r"E:\AemeathVoice\AemeathVoice_Portable")
+ROOT = Path(__file__).resolve().parents[1]
+PORTABLE = ROOT / "AemeathVoice_Portable"
 GS = PORTABLE / "gpt_sovits"
 sys.path.insert(0, str(GS))
-sys.path.insert(0, str(PORTABLE / "api"))
+sys.path.insert(0, str(ROOT / "api"))
 
 import numpy as np
 import soundfile as sf
@@ -18,7 +19,7 @@ print("=== init_model ===")
 ia.init_model()
 from inference import get_tts_wav  # noqa: E402  (init_model 先设置好全局模型)
 
-REF = str(PORTABLE / "models" / "reference" / "basic_121068.wav")
+REF = str(ia.REF_AUDIO)
 ref_wav, ref_sr = sf.read(REF)
 ref_mono = ref_wav[:, 0] if ref_wav.ndim > 1 else ref_wav
 print(f"参考音频: {len(ref_mono)/ref_sr:.2f}s @ {ref_sr}Hz")
@@ -27,7 +28,8 @@ def synthesize(text):
     t0 = time.time()
     result = get_tts_wav(
         ref_wav_path=REF,
-        prompt_text="世界由我守护。目标揭露",
+        prompt_text=("你就是太严肃想太多啦，才老是沉着脸。" if ia.REF_AUDIO.name == "story_153.wav"
+                     else "和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。"),
         prompt_language="中文",
         text=text,
         text_language="中文",

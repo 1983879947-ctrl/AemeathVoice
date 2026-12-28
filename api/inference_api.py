@@ -112,7 +112,18 @@ os.environ["cnhubert_base_path"] = str(PRETRAINED_DIR / "chinese-hubert-base")
 # 默认模型路径（v2）
 GPT_MODEL = MODELS_DIR / "s1" / "aemeath-e20.ckpt"
 SOVITS_MODEL = MODELS_DIR / "s2" / "aemeath_e20.pth"
-REF_AUDIO = MODELS_DIR / "reference" / "basic_121068.wav"
+REF_AUDIO = MODELS_DIR / "reference" / "basic_121029.wav"
+
+# Source releases use models/r2. Older portable builds may have a local copy.
+R2_DIR = MODELS_DIR / "r2"
+if not (R2_DIR / "manifest.json").is_file():
+    R2_DIR = MODELS_DIR / "local_r2"
+MODEL_NAME = "aemeath-e20"
+if os.environ.get("AEMEATH_VARIANT", "auto") != "original" and (R2_DIR / "manifest.json").is_file():
+    GPT_MODEL = R2_DIR / "aemeathR2-e4.ckpt"
+    SOVITS_MODEL = R2_DIR / "aemeathR2_e8_s368.pth"
+    REF_AUDIO = MODELS_DIR / "reference" / "story_153.wav"
+    MODEL_NAME = "aemeath-r2-s1e4-s2e8"
 
 if GPT_MODEL.exists():
     os.environ["gpt_path"] = str(GPT_MODEL)
@@ -136,7 +147,7 @@ from pydantic import BaseModel, Field
 app = FastAPI(
     title="Aemeath Voice API",
     description="爱弥斯语音克隆模型 HTTP 服务",
-    version="1.0.0",
+    version="1.1.0",
 )
 
 # 全局模型
@@ -162,6 +173,9 @@ def init_model():
     logging.info(f"  参考音频: {REF_AUDIO}")
 
     # 检查文件存在
+    for weight in (GPT_MODEL, SOVITS_MODEL):
+        if weight.is_file() and weight.stat().st_size < 1024:
+            raise RuntimeError(f"{weight.name} 可能是 LFS 指针，请在仓库根目录执行 git lfs pull")
     if not GPT_MODEL.exists():
         raise FileNotFoundError(f"GPT 模型不存在: {GPT_MODEL}")
     if not SOVITS_MODEL.exists():
@@ -231,7 +245,7 @@ async def root():
         return HTMLResponse(content=web_index.read_text(encoding="utf-8"))
     return {
         "name": "Aemeath Voice API",
-        "version": "1.0.0",
+        "version": app.version,
         "device": _device,
         "is_half": _is_half,
         "endpoints": ["/health", "/voices", "/tts"],
@@ -243,7 +257,9 @@ async def root():
 async def health():
     return {
         "status": "ok" if _tts_model is not None else "loading",
-        "model": "aemeath-e20",
+        "model": MODEL_NAME,
+        "reference": REF_AUDIO.name,
+        "is_half": _is_half,
         "version": "v2",
         "device": _device,
     }
@@ -256,9 +272,29 @@ async def list_voices():
     if not ref_dir.exists():
         return {"voices": []}
     voices = []
-    for wav_path in ref_dir.glob("*.wav"):
+    for wav_path in sorted(ref_dir.glob("*.wav"), key=lambda p: (p.name != REF_AUDIO.name, p.name)):
         voices.append({"name": wav_path.name, "path": str(wav_path)})
     return {"voices": voices}
+
+
+def resolve_reference(ref_audio_path=None, prompt_text=None):
+    # 默认参考音频
+    ref_audio = ref_audio_path or str(REF_AUDIO)
+    if not Path(ref_audio).is_absolute():
+        ref_audio = str(MODELS_DIR / "reference" / ref_audio)
+    if not Path(ref_audio).exists():
+        raise HTTPException(404, f"参考音频不存在: {ref_audio}")
+
+    known_prompts = {
+        "story_153.wav": "你就是太严肃想太多啦，才老是沉着脸。",
+        "basic_121029.wav": "和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。",
+        "basic_121068.wav": "世界由我守护。目标揭露",
+    }
+    prompt_text = prompt_text or known_prompts.get(Path(ref_audio).name)
+    if not prompt_text:
+        raise HTTPException(422, "使用自定义参考音频时请提供对应的 prompt_text")
+
+    return ref_audio, prompt_text
 
 
 @app.post("/tts")
@@ -267,14 +303,7 @@ async def tts(req: TTSRequest):
     if _tts_model is None:
         raise HTTPException(503, "模型尚未加载完成")
 
-    # 默认参考音频
-    ref_audio = req.ref_audio_path or str(REF_AUDIO)
-    if not Path(ref_audio).exists():
-        ref_audio = str(REF_AUDIO)
-    if not Path(ref_audio).exists():
-        raise HTTPException(404, f"参考音频不存在: {ref_audio}")
-
-    prompt_text = req.prompt_text or "世界由我守护。目标揭露"
+    ref_audio, prompt_text = resolve_reference(req.ref_audio_path, req.prompt_text)
 
     lang_map = {"zh": "中文", "en": "英文", "ja": "日文"}
     text_lang = _i18n(lang_map.get(req.text_language, "中文"))
@@ -352,7 +381,7 @@ def main():
     print()
 
     uvicorn.run(
-        "inference_api:app",
+        app,
         host=args.host,
         port=args.port,
         log_level="warning",  # 减少 uvicorn 的日志噪音

@@ -1,46 +1,30 @@
-# Aemeath Voice - Python 依赖
-# 注：本项目基于 GPT-SoVITS，完整依赖请参考官方仓库 requirements.txt
-
-# ===== 核心 =====
-torch>=2.1.0
-torchvision
-torchaudio
-
-# ===== GPT-SoVITS 主要依赖 =====
-transformers>=4.30
-numpy<2.0
+# Windows / Python 3.11, Chinese inference only. See docs/INSTALLATION.md.
+# Install matching torch and torchaudio wheels for your GPU first.
+torch==2.11.0
+torchaudio==2.11.0
+numpy>=1.26,<2.5
 scipy
-librosa
-soundfile
-jieba
-jieba-posseg
-pypinyin
-paddlespeech
-
-# ===== 中文支持 =====
-cn2an
-g2pW
-g2pw  # 实际包名
-chinese2
-
-# ===== NLTK =====
-nltk
-
-# ===== 其他 =====
-gradio  # WebUI（如需）
-fastapi  # HTTP API（如需）
-uvicorn  # HTTP API（如需）
-pyyaml
-einops
-omegaconf
-hydra-core
-
-# ===== Web/API 部署 =====
-fastapi>=0.100
-uvicorn[standard]
-pydantic>=2.0
-
-# ===== 工具 =====
-tqdm
-tensorboard
+librosa==0.10.2
+soundfile==0.12.1
+transformers==4.57.6
+huggingface-hub>=0.34,<1
+peft==0.18.1
+pytorch-lightning==2.1.0
+torchmetrics>=1.3,<2
 matplotlib
+einops
+PyYAML
+tqdm
+# Chinese text frontend
+setuptools<81
+jieba==0.42.1
+cn2an==0.5.24
+pypinyin==0.55.0
+split-lang==2.1.1
+fast-langdetect==1.0.1
+onnxruntime>=1.20,<2
+opencc>=1.1,<2
+# Local API
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+pydantic>=2.9,<3

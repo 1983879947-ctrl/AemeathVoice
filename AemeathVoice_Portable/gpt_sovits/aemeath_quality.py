@@ -7,13 +7,17 @@ import numpy as np
 from scipy.signal import sosfilt
 
 
-def semantic_problem(codes, phone_count, limit=600):
+def semantic_problem(codes, phone_count, limit=600, *, mandarin=False):
     """Check only the generated codes. The audio prompt must be excluded."""
     n = len(codes)
     if n >= limit:
         return "hit generation limit"
     if not n or n < min(11, phone_count) or n < 1.18 * phone_count - 6:
         return "too few codes"
+    # Mandarin training clips have >= 2.07 semantic frames per phone. Allow
+    # extra speed and a few boundary frames, but retry a badly truncated clause.
+    if mandarin and n < 1.85 * phone_count - 3:
+        return "short Mandarin clause"
     # The longest run in the 236 training clips is 11 frames (25 frames/s).
     if any(sum(1 for _ in group) >= 16 for _, group in groupby(codes)):
         return "single-code loop"
@@ -33,7 +37,7 @@ class InvalidPrediction(RuntimeError):
     """A draft failed validation. Never return a truncated or looped result."""
 
 
-def checked_prediction(predict, phone_count, seed, attempts=3):
+def checked_prediction(predict, phone_count, seed, attempts=3, *, mandarin=False):
     """predict(seed, attempt) returns the newly generated codes as a flat list."""
     if attempts < 1:
         raise ValueError("attempts must be positive")
@@ -41,7 +45,7 @@ def checked_prediction(predict, phone_count, seed, attempts=3):
         current = (seed + 9973 * attempt) % (2 ** 32)
         try:
             codes = predict(current, attempt)
-            problem = semantic_problem(codes, phone_count)
+            problem = semantic_problem(codes, phone_count, mandarin=mandarin)
         except InvalidPrediction as exc:
             problem = str(exc) or "invalid sequence"
         if not problem:

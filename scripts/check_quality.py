@@ -26,6 +26,17 @@ class QualityTest(unittest.TestCase):
         self.assertIsNotNone(semantic_problem(list(range(22)), 50))
         self.assertIsNotNone(semantic_problem(list(range(200)), 15))
 
+    def test_short_mandarin_clause(self):
+        # 3.68 s for a 31-syllable sentence stopped at its second comma.
+        draft = list(range(92))
+        self.assertEqual(semantic_problem(draft, 65, mandarin=True), "short Mandarin clause")
+        self.assertIsNone(semantic_problem(draft, 65))
+        self.assertIsNone(semantic_problem(list(range(56)), 27, mandarin=True))
+        result, seed = checked_prediction(
+            lambda s, i: draft if i == 0 else list(range(151)), 65, 17, mandarin=True
+        )
+        self.assertEqual((len(result), seed), (151, 9990))
+
     def test_regenerate_entire_sentence(self):
         seen = []
 

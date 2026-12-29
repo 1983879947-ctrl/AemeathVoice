@@ -109,7 +109,7 @@ def synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_l
             )
             return predicted[0, -count:].tolist() if count > 0 else []
 
-        codes, chosen = checked_prediction(predict, len(ph), initial + index)
+        codes, chosen = checked_prediction(predict, len(ph), initial + index, mandarin=language == "zh")
         runtime.set_seed((chosen + 100) % (2 ** 32))
         raw = net.decode(
             torch.tensor([[codes]], dtype=torch.long, device=device),

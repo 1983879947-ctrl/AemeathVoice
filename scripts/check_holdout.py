@@ -47,10 +47,15 @@ def check(rows, expected):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", nargs="?", type=Path)
+    parser.add_argument("--r31", action="store_true", help="Require all five R3.1 conditions")
     args = parser.parse_args()
+    if args.r31 and not args.results:
+        parser.error("--r31 needs a results CSV")
     grid = read_plan()
     print("OK 72 lines x 3 seeds =", len(grid), "per system")
     if args.results:
         with args.results.open(encoding="utf-8-sig", newline="") as stream:
             systems = check(csv.DictReader(stream), grid)
+        if args.r31 and set(systems) != {"r3", "r3strong", "mx3", "mx3off", "c2"}:
+            raise ValueError(f"Unexpected R3.1 systems {sorted(systems)}")
         print("OK complete paired coverage for", ", ".join(systems))

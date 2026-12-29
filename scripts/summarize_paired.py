@@ -16,8 +16,8 @@ def load(path):
             if key in group or prompts.setdefault(key[0], row["text"]) != row["text"]:
                 raise ValueError(f"Duplicate or inconsistent example {key}")
             group[key] = row
-    if "r2" not in groups:
-        raise ValueError("Missing R2 reference")
+    if len(groups) < 2:
+        raise ValueError("At least two systems are required")
     return groups
 
 
@@ -25,8 +25,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     project = Path(__file__).resolve().parents[1]
     ap.add_argument("csv", type=Path, nargs="?", default=project / "docs/r3-paired.csv")
-    data = load(ap.parse_args().csv)
-    reference = data["r2"]
+    ap.add_argument("--reference", default="r2", help="Label to compare against")
+    args = ap.parse_args()
+    data = load(args.csv)
+    if args.reference not in data:
+        ap.error(f"Missing reference. Choose from {list(data)}")
+    baseline = args.reference
+    reference = data[baseline]
     names = sorted({name for name, _ in reference})
     seeds = sorted({seed for _, seed in reference})
     keys = [(name, seed) for name in names for seed in seeds]
@@ -35,11 +40,14 @@ def main():
     print(f"{len(names)} texts x {len(seeds)} seeds. Intervals resample whole texts.")
     draw = np.random.default_rng(983).integers(len(names), size=(10000, len(names)))
     for label, system in data.items():
-        if label == "r2":
+        if label == baseline:
             continue
-        print(f"\nR2 vs {label}")
-        print("metric     R2       model    delta    95% CI of delta     higher/lower texts")
-        for metric in ("cos", "studio", "mos", "res95", "hnr", "jitter", "shimmer", "lufs", "sense", "asr"):
+        print(f"\n{baseline} vs {label}")
+        print("metric     base     model    delta    95% CI of delta     higher/lower texts")
+        metrics = ["cos", "studio", "mos", "res95", "hnr", "jitter", "shimmer", "lufs", "sense", "asr"]
+        optional = ("we_val", "we_studio_val", "err155", "delta2", "db_13500", "db_14000")
+        metrics.extend(m for m in optional if m in reference[keys[0]])
+        for metric in metrics:
             values = np.array([[float(g[k][metric]) for k in keys] for g in (reference, system)])
             factor = len(keys) if metric in ("sense", "asr") else 1
             x, y = values.mean(axis=1) * factor

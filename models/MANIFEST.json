@@ -1,11 +1,34 @@
 {
   "model_name": "aemeath-voice",
-  "version": "1.1.0",
-  "framework": "GPT-SoVITS v2",
+  "version": "1.2.0",
+  "framework": "GPT-SoVITS v2 / v2Pro",
   "character": "爱弥斯 (Aemeath)",
   "game": "鸣潮 (Wuthering Waves)",
   "language": "zh-CN",
   "files": [
+    {
+      "path": "models/r3/aemeathR3-e6.ckpt",
+      "type": "GPT",
+      "size_bytes": 155298564,
+      "sha256": "2518ee883d1e36f4bbfb6ae84b8fd1907cd140674f912359facdba3cd76ffe0f",
+      "epoch": 6
+    },
+    {
+      "path": "models/r3/aemeathR3Pro_e12_s480.pth",
+      "type": "SoVITS",
+      "size_bytes": 135025163,
+      "sha256": "5242ca1f1af52aa5b67fac8b8382a962eaebcc1aeee935858316f2724930ae97",
+      "epoch": 12
+    },
+    {
+      "path": "models/reference/story_301.wav",
+      "type": "reference",
+      "size_bytes": 305964,
+      "sha256": "16969a30fb42d2736b2126d9b575a116a30ac014d6694d70d1ab8b97a35a5017",
+      "transcript": "阿列夫一…要解决它的问题，不会太容易。",
+      "sample_rate": 32000,
+      "duration_seconds": 4.78
+    },
     {
       "path": "models/r2/aemeathR2-e4.ckpt",
       "type": "GPT",
@@ -54,15 +77,32 @@
     }
   ],
   "training": {
-    "profile": "r2",
-    "train_clips": 183,
-    "train_seconds": 989.228,
-    "validation_clips": 14,
-    "validation_seconds": 66.314,
-    "excluded_clips": 114,
-    "batch_size": 4,
-    "s1_epochs": 12,
-    "s2_epochs": 8
+    "profile": "r3",
+    "validation_clips": 28,
+    "validation_seconds": 127.617,
+    "semantic": {
+      "base": "GPT-SoVITS v2",
+      "train_clips": 236,
+      "train_seconds": 1216.062,
+      "batch": 4,
+      "accumulate": 4,
+      "epochs": 12,
+      "selected_epoch": 6,
+      "selected_step": 90,
+      "lr": 0.0011,
+      "right_padding": true
+    },
+    "acoustic": {
+      "base": "GPT-SoVITS v2Pro",
+      "train_clips": 154,
+      "train_seconds": 811.304,
+      "batch": 4,
+      "epochs": 12,
+      "selected_epoch": 12,
+      "selected_step": 480,
+      "lr": 4e-05,
+      "freeze_decoder": true
+    }
   },
   "license": "MIT",
   "usage_restrictions": [
@@ -70,8 +110,13 @@
     "No commercial use without authorization from KURO GAMES",
     "Character 'Aemeath' is IP of KURO GAMES"
   ],
-  "default_profile": "r2",
+  "default_profile": "r3",
   "profiles": {
+    "r3": {
+      "gpt": "models/r3/aemeathR3-e6.ckpt",
+      "sovits": "models/r3/aemeathR3Pro_e12_s480.pth",
+      "reference": "models/reference/story_301.wav"
+    },
     "r2": {
       "gpt": "models/r2/aemeathR2-e4.ckpt",
       "sovits": "models/r2/aemeathR2_e8_s368.pth",
@@ -82,5 +127,16 @@
       "sovits": "models/s2/aemeath_e20.pth",
       "reference": "models/reference/basic_121029.wav"
     }
+  },
+  "training_r2": {
+    "profile": "r2",
+    "train_clips": 183,
+    "train_seconds": 989.228,
+    "validation_clips": 14,
+    "validation_seconds": 66.314,
+    "excluded_clips": 114,
+    "batch_size": 4,
+    "s1_epochs": 12,
+    "s2_epochs": 8
   }
 }

@@ -1,0 +1,49 @@
+{
+  "model": "aemeath-r3-s1e6-pro12",
+  "version": "v2Pro",
+  "gpt": "aemeathR3-e6.ckpt",
+  "sovits": "aemeathR3Pro_e12_s480.pth",
+  "reference": "story_301.wav",
+  "transcript": "阿列夫一…要解决它的问题，不会太容易。",
+  "sampling": {
+    "top_k": 20,
+    "top_p": 0.74,
+    "temperature": 0.74
+  },
+  "noise_scale": 0.28,
+  "repetition_penalty": 1.18,
+  "acoustic_references": 5,
+  "training": {
+    "profile": "r3",
+    "validation_clips": 28,
+    "validation_seconds": 127.617,
+    "semantic": {
+      "base": "GPT-SoVITS v2",
+      "train_clips": 236,
+      "train_seconds": 1216.062,
+      "batch": 4,
+      "accumulate": 4,
+      "epochs": 12,
+      "selected_epoch": 6,
+      "selected_step": 90,
+      "lr": 0.0011,
+      "right_padding": true
+    },
+    "acoustic": {
+      "base": "GPT-SoVITS v2Pro",
+      "train_clips": 154,
+      "train_seconds": 811.304,
+      "batch": 4,
+      "epochs": 12,
+      "selected_epoch": 12,
+      "selected_step": 480,
+      "lr": 4e-05,
+      "freeze_decoder": true
+    }
+  },
+  "sha256": {
+    "aemeathR3-e6.ckpt": "2518ee883d1e36f4bbfb6ae84b8fd1907cd140674f912359facdba3cd76ffe0f",
+    "aemeathR3Pro_e12_s480.pth": "5242ca1f1af52aa5b67fac8b8382a962eaebcc1aeee935858316f2724930ae97",
+    "story_301.wav": "16969a30fb42d2736b2126d9b575a116a30ac014d6694d70d1ab8b97a35a5017"
+  }
+}

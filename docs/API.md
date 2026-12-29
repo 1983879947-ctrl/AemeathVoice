@@ -1,6 +1,6 @@
 # HTTP API
 
-[安装](INSTALLATION.md)完成后，在仓库根目录运行 `.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py`。默认仅监听 `127.0.0.1:9880`。可加 `--r2` 选择 R2 或 `--original` 选择 E20，或加 `--port 9881` 修改端口。服务没有鉴权，建议仅在本机使用。
+[安装](INSTALLATION.md)完成后，在仓库根目录运行 `.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py`。默认仅监听 `127.0.0.1:9880`。默认加载 R3。可加 `--r3` 明确指定 R3，`--r2` 选择 R2 或 `--original` 选择 E20，或加 `--port 9881` 修改端口。服务没有鉴权，建议仅在本机使用。
 
 ## 生成一段中文语音
 
@@ -42,17 +42,19 @@ with urlopen(request, timeout=120) as response:
 | `POST /tts` | 接收 JSON，成功时返回 `audio/wav`，32 kHz 单声道 |
 | `GET /docs` | 交互式接口文档 |
 
-R2 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版本。
+R3 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版本。
 
 ```json
 {
   "status": "ok",
-  "model": "aemeath-r2-s1e4-s2e8",
-  "reference": "story_153.wav",
+  "model": "aemeath-r3-s1e6-pro12",
+  "reference": "story_301.wav",
   "is_half": true,
-  "version": "v2",
-  "variant": "r2",
-  "sampling": {"top_k": 20, "top_p": 0.6, "temperature": 0.6},
+  "version": "v2Pro",
+  "variant": "r3",
+  "sampling": {"top_k": 20, "top_p": 0.74, "temperature": 0.74},
+  "review": false,
+  "web_drafts": 1,
   "device": "cuda"
 }
 ```
@@ -61,16 +63,21 @@ R2 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版�
 
 | 参数 | 默认值 | 用途 |
 | --- | --- | --- |
-| `text` | 必填 | 待合成文字，接口最多接收 1000 个字符。单次生成约 24 秒封顶，长文需自行分句 |
+| `text` | 必填 | 待合成文字，接口最多接收 1000 个字符。R3 中文超过 38 个字符时自动分段，每段语义生成上限约 24 秒 |
 | `text_language` | `zh` | 本轮只验证了中文 |
 | `ref_audio_path` | 当前模型的参考录音 | 可填 `/voices` 列出的文件名或服务端本地绝对路径 |
 | `prompt_text` | 自动匹配内置录音 | 自定义参考录音请填写对应逐字稿 |
 | `prompt_language` | `zh` | 参考录音语言 |
 | `seed` | `-1` | 随机生成。也可指定 0 至 4294967295 的整数用于同机重复生成 |
+| `drafts` | `1` | 1 至 4。大于 1 时需要 R3 中文服务和[本地校对模型](REVIEW.md) |
 | `top_k` | `20` | 采样候选数 |
-| `top_p` | `0.6` | 累计概率阈值 |
-| `temperature` | `0.6` | 采样温度 |
+| `top_p` | `0.74` | 累计概率阈值 |
+| `temperature` | `0.74` | 采样温度 |
+
+表中采样默认值以 R3 为准。R2 和 E20 的默认值见 `/health` 的 `sampling`。R3 的 `is_half` 指语义侧配置，声学解码使用单精度。若自动重试，重放时传入响应头中的起始种子即可复现同一套重试逻辑。
 
 默认仅传 `text` 即可。指定 `"ref_audio_path": "basic_121029.wav"` 只会换参考录音，切换权重需重启服务。响应头 `X-Seed` 记录起始随机种子，`X-Duration` 和 `X-Latency` 分别记录音频时长和合成耗时，单位均为秒。
+
+多次择优的响应头还会给出 `X-Selected-Drafts` 和 `X-Readback-Edits`，前者为各段选中的序号，后者是识别出的音节差异总数。`review` 表示找到了校对资源，首次择优会正式校验文件。`web_drafts` 只影响网页初始值。
 
 找不到参考录音会返回 404，缺失自定义录音的逐字稿或参数越界会返回 422。模型未就绪时返回 503。推理失败时返回 500，可查看服务窗口的报错。

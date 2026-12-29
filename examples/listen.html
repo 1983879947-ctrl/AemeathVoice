@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>爱弥斯 · 同句试听</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f7f6f2;--ink:#221d2a;--quiet:#696371;--accent:#ae325b;--line:#ddd9d7;--rose:#fcd8e1;--pale:#fff4f6}
+body{margin:0;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg)}
+button,select{font:inherit;color:inherit;border:none;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid #b84172;outline-offset:4px}
+button[disabled]{opacity:.44;cursor:default}
+button{transition:background .16s,color .16s,box-shadow .16s}
+button:not([disabled]):active{transform:translateY(1px)}
+.wrapper{max-width:1080px;padding:30px 40px 32px;margin:auto}
+header,.bar,.line,.transport,.row,.controls,.toggle,.logo{display:flex;align-items:center}
+header,.bar,.line,.transport,.row{justify-content:space-between}
+header{gap:18px;margin-bottom:36px}
+.logo{gap:11px;font-size:19px;font-weight:650;letter-spacing:.025em}
+.logo span{color:#837983;font-size:14px;font-weight:400;border-left:1px solid var(--line);padding-left:13px}
+.logo svg{color:var(--accent)}
+.toggle{gap:9px;font-size:14px}
+.toggle i{width:37px;height:22px;background:#b5afb4;border-radius:20px;padding:3px;display:block}
+.toggle i:before{display:block;content:"";width:16px;height:16px;border-radius:50%;background:white;transition:transform .2s}
+.toggle[aria-pressed=true] i{background:var(--accent)}
+.toggle[aria-pressed=true] i:before{transform:translateX(15px)}
+.layout{display:grid;grid-template-columns:187px minmax(0,1fr);gap:34px}
+aside h2,.eyebrow{font-weight:600;letter-spacing:.12em;font-size:12px;color:var(--quiet);margin:3px 0 14px}
+nav{display:grid;gap:4px}
+nav button{font-size:14px;text-align:left;border-radius:11px;padding:11px 12px;white-space:nowrap}
+nav button small{margin-right:13px;color:#89808c;font:13px "Cascadia Mono",monospace}
+nav button:hover{background:#eeeae8}nav button[aria-current=true]{background:#f3e1e6;color:#99294f;font-weight:600}
+nav button[aria-current=true] small{color:var(--accent)}
+aside p{border-top:1px solid var(--line);font-size:13px;color:var(--quiet);line-height:1.95;margin-top:23px;padding-top:17px}
+kbd{font:12px "Cascadia Mono",monospace;padding:2px 5px;background:white;border-radius:4px;box-shadow:0 0 0 1px #ded8d8}
+main{min-width:0}
+.stage{position:relative;background:#251f2f;color:white;border-radius:21px;padding:27px 32px 28px;overflow:hidden}
+.line{position:relative;color:#ded4e5;font-size:13px;gap:8px}
+.line strong{color:#ffbace;font-weight:500}
+h1{position:relative;max-width:620px;margin:28px 0 10px;font:600 clamp(24px,3vw,34px)/1.5 "Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.02em}
+#hint{font-size:14px;color:#cdc5d4;margin:0 0 30px}
+#decor{position:absolute;right:-4px;bottom:0;width:32%;height:100%;opacity:.23;pointer-events:none}
+.transport{position:relative;gap:12px}
+.controls{gap:9px}
+.round,.play{border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
+.round{height:37px;width:37px;color:#f7ecf4;border:1px solid #665c72}
+.round:hover{background:#45374f}.round svg{width:17px;height:17px}
+#stepText{font:14px "Cascadia Mono",monospace;margin:0 5px;color:#ede4f1}
+#all{display:flex;align-items:center;gap:9px;font-weight:550;border-radius:24px;padding:10px 18px;background:#ffc3d3;color:#3a1623}
+#all:hover{background:#ffdae3}
+.bar{margin:23px 0 12px;gap:10px;flex-wrap:wrap}
+.bar h2{font-size:15px;font-weight:600;margin:0}
+#sub,#sub button{font-size:13px;color:var(--quiet)}
+#reveal{font-weight:600;color:var(--accent)!important;text-decoration:underline;text-underline-offset:3px}
+#list{display:grid;gap:10px}
+.row{position:relative;display:grid;grid-template-columns:44px 116px minmax(90px,1fr) 52px;gap:14px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer}
+.row:hover{border-color:#b997ab}.row.active{background:var(--pale);border-color:#d15880;box-shadow:0 0 0 1px #d15880}
+.play{width:43px;height:43px;background:#f4eff2;color:#3d303e}
+.play:hover,.active .play{color:white;background:var(--accent)}
+.copy{min-width:0;line-height:1.35}
+.copy b{font-size:15px;font-weight:600;display:block;overflow-wrap:anywhere}
+.copy span{font-size:12px;color:var(--quiet)}
+.duration{color:var(--quiet);font:13px "Cascadia Mono",monospace;text-align:right;white-space:nowrap}
+.active .duration,.active .copy b{color:var(--accent)}
+.wave{height:46px;width:100%;display:block}
+.foot{font-size:12px;color:var(--quiet);padding:20px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+#status{margin:6px 0 0;color:var(--accent);font-size:13px}
+@media(max-width:760px){
+ .wrapper{padding:20px 16px 25px}header{margin-bottom:22px}.layout{display:block}
+ .logo{gap:8px;font-size:16px}.logo span{font-size:13px;padding-left:9px}.toggle{gap:6px;padding-right:2px}
+ aside h2,aside p{display:none}nav{display:flex;gap:5px;flex-wrap:nowrap;overflow:auto;padding:4px 1px 12px;scrollbar-width:thin}
+ nav button{font-size:13px;padding:8px 11px;background:#ece9e8;border-radius:20px}nav button small{display:none}
+ main{margin-top:9px}.stage{padding:20px 19px 21px;border-radius:16px}
+ h1{margin:25px 0 11px}#hint{font-size:13px;margin-bottom:24px}.line{font-size:12px}
+ .row{grid-template-columns:38px 84px minmax(32px,1fr) 42px;padding:13px;gap:9px}
+ .play{width:38px;height:38px}.copy b{font-size:14px}.copy span,.duration{font-size:11px}
+ .controls{gap:5px}#stepText{font-size:12px;margin:0 3px}#all{font-size:13px;padding:10px 13px}
+}
+@media(max-width:365px){.row{padding:10px;gap:6px}.logo span{display:none}.round{width:30px;height:30px}#all{gap:4px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<header>
+<div class="logo">
+<svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 13v4m5-9v14M13 4v22M18 9v12m5-7v3"/><path fill="currentColor" stroke="none" d="M24 0q.5 6 6 6-5.5 0-6 6-.5-6-6-6 5.5 0 6-6"/></g></svg>
+爱弥斯<span>同句试听</span>
+</div>
+<button id="blind" class="toggle" aria-pressed="false"><i></i>盲听</button>
+</header>
+<div class="layout">
+<aside><h2>选择对照组</h2><nav id="nav" aria-label="选择对照组"></nav>
+<p><kbd>1</kbd> – <kbd>4</kbd> 播放对应版本<br><kbd>←</kbd> <kbd>→</kbd> 切换台词<br><kbd>空格</kbd> 连播或停止</p>
+</aside>
+<main>
+<section class="stage">
+<svg id="decor" viewBox="0 0 225 270" aria-hidden="true"><g fill="none" stroke="#e1b6cc" stroke-width="1.1"><ellipse cx="183" cy="180" rx="82" ry="175" transform="rotate(35 183 180)"/><ellipse cx="183" cy="180" rx="58" ry="174" transform="rotate(-35 183 180)"/><ellipse cx="183" cy="180" rx="120" ry="106"/></g><path fill="#ffdfeb" d="M148 28q2 25 22 25-20 2-22 25-2-23-22-25 20 0 22-25"/><circle cx="78" cy="120" r="3" fill="#ffdfeb"/></svg>
+<div class="line"><strong id="title"></strong><span id="seed"></span></div>
+<h1 id="quote"></h1><p id="hint"></p>
+<div class="transport">
+<div class="controls">
+<button id="previous" class="round" aria-label="上一句"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<span id="stepText"></span>
+<button id="next" class="round" aria-label="下一句"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+<button id="all"></button>
+</div></section>
+<div class="bar"><h2 id="count"></h2><span id="sub"><span id="guide"></span><button id="reveal" hidden>揭晓版本</button></span></div>
+<div id="list"></div>
+<p id="status" aria-live="polite"></p>
+<div class="foot"><span>本地试听 · 32 kHz 单声道 WAV</span><span>每段波形按自身峰值显示</span></div>
+</main>
+</div>
+</div>
+<audio id="player" preload="metadata" playsinline></audio>
+<script src="listen-data.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sets=window.AEMEATH_LISTEN, player=$('player');
+const letters='ABCD', pad=n=>String(n).padStart(2,'0');
+const icon=active=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path fill="currentColor" d="'+(active?'M4 4h12v12H4z':'M5 2.5 17 10 5 17.5z')+'"/></svg>';
+let set=0,line=0,blind=false,shown=true,order=[],running=false,chain=false,active=-1;
+let ticket=0,frame=0,timer=0,wake=0,source='',objectURL=null,rows=[];
+const page=()=>sets[set], sample=()=>page().rows[line];
+function media(){
+ const key=page().file;
+ if(source===key)return;
+ if(objectURL)URL.revokeObjectURL(objectURL);
+ if(window.LOCAL_WAV){
+   const stream=atob(window.LOCAL_WAV[key]), bytes=new Uint8Array(stream.length);
+   for(let i=0;i<stream.length;i++)bytes[i]=stream.charCodeAt(i);
+   objectURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+   player.src=objectURL;
+ }else{player.src=key}
+ source=key;
+ player.load();
+}
+function waveform(take,peaks){
+ const dash=(start,color)=>'<path d="'+peaks.map((v,i)=>'M'+(i*4+2)+' '+(50-v*.48)+'v'+Math.max(v*.96,3)).join('')+'" stroke="'+color+'" stroke-width="2.15" stroke-linecap="round" '+start+'/>';
+ const width=4*peaks.length;
+ return '<svg class="wave" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 '+width+' 100"><defs><clipPath id="meter'+take+'"><rect height="100" width="0"/></clipPath></defs>'+dash('','#c8bdc6')+dash('clip-path="url(#meter'+take+')"','#b3305c')+'</svg>';
+}
+function update(){
+ rows.forEach((entry,i)=>{
+   const busy=active===i, label=shown?page().versions[order[i]]:'版本 '+letters[i];
+   entry.el.classList.toggle('active',busy);
+   entry.name.textContent=label;
+   entry.hint.textContent=shown?'版本 '+letters[i]:'隐藏名称';
+   entry.btn.innerHTML=icon(busy);
+   entry.btn.setAttribute('aria-label',(busy?'停止 ':'播放 ')+label);
+   if(!busy){entry.clip.setAttribute('width',0);entry.time.textContent=entry.length.toFixed(2)+'s'}
+ });
+ $('all').innerHTML=icon(running)+(running?'停止':'依次播放');
+ $('blind').setAttribute('aria-pressed',String(blind));
+ $('reveal').hidden=!blind;
+ $('reveal').textContent=shown?'重新盲听':'揭晓版本';
+ $('guide').textContent=blind?(shown?'已揭晓  ':'顺序已打乱  '):'点选一行试听';
+}
+function stop(){
+ ticket++;cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(wake);
+ player.pause();running=false;chain=false;active=-1;
+ if(rows.length)update();
+}
+function start(i,all=false){
+ stop();const id=ticket, s=sample(), take=order[i], item=rows[i];
+ active=i;running=true;chain=all;update();
+ $('status').textContent='';
+ media();
+ const offset=s.starts[take], length=s.durations[take], end=offset+length;
+ const finish=()=>{
+    if(ticket!==id||!running)return;
+    const next=chain&&i+1<order.length;
+    stop();
+    if(next){const token=ticket;running=chain=true;update();wake=setTimeout(()=>{if(ticket===token)start(i+1,true)},330)}
+ };
+ const tick=()=>{
+    if(id!==ticket)return;
+    if(player.currentTime>=end-.003||player.ended){finish();return}
+    const elapsed=Math.max(0,Math.min(player.currentTime-offset,length));
+    item.clip.setAttribute('width',elapsed/length*s.peaks[take].length*4);
+    item.time.textContent=elapsed.toFixed(2)+'s';
+    frame=requestAnimationFrame(tick);
+ };
+ const fail=()=>{if(ticket===id){stop();$('status').textContent='音频无法播放，请确认本地试听文件完整。'}};
+ player.onended=finish;
+ player.onerror=fail;
+ function begin(){
+   if(ticket!==id)return;
+   player.currentTime=offset;
+   player.play().then(()=>{
+      if(ticket!==id)return;
+      frame=requestAnimationFrame(tick);
+      const check=()=>{if(ticket!==id)return;const left=end-player.currentTime;if(left<=.004)finish();else timer=setTimeout(check,Math.max(5,left*990))};
+      timer=setTimeout(check,Math.max(10,(end-player.currentTime)*990));
+   }).catch(fail);
+ }
+ if(player.readyState>=1)begin();else player.addEventListener('loadedmetadata',begin,{once:true});
+}
+function pick(i){if(active===i)stop();else start(i)}
+function draw(){
+ stop();rows=[];$('list').replaceChildren();$('status').textContent='';
+ const group=page(), s=sample();
+ document.querySelectorAll('nav button').forEach((n,i)=>n.setAttribute('aria-current',String(i===set)));
+ $('title').textContent=group.title;
+ $('seed').textContent='种子 '+group.seed;
+ $('stepText').textContent=pad(line+1)+' / '+pad(group.rows.length);
+ $('quote').textContent=s.text;
+ $('hint').textContent=s.hint;
+ $('count').textContent='同句对比 · '+group.versions.length+' 个版本';
+ order=group.versions.map((v,i)=>i);shown=!blind;
+ if(blind){
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ }
+ order.forEach((take,i)=>{
+    const el=document.createElement('div');
+    el.className='row';
+    el.innerHTML='<button class="play"></button><div class="copy"><b></b><span></span></div>'+waveform(i,s.peaks[take])+'<span class="duration"></span>';
+    $('list').append(el);
+    rows.push({el,name:el.querySelector('b'),btn:el.querySelector('button'),hint:el.querySelector('.copy span'),time:el.querySelector('.duration'),clip:el.querySelector('rect'),length:s.durations[take]});
+    el.onclick=()=>pick(i);
+ });
+ update();media();
+}
+function advance(d){line=(line+d+page().rows.length)%page().rows.length;draw()}
+function sequence(){if(running)stop();else start(0,true)}
+$('blind').onclick=()=>{blind=!blind;draw()};
+$('reveal').onclick=()=>{if(!shown){shown=true;update()}else draw()};
+$('previous').onclick=()=>advance(-1);
+$('next').onclick=()=>advance(1);
+$('all').onclick=sequence;
+sets.forEach((g,i)=>{
+ const btn=document.createElement('button');btn.innerHTML='<small>'+pad(i+1)+'</small>';
+ btn.append(document.createTextNode(g.title));btn.onclick=()=>{set=i;line=0;draw()};
+ $('nav').append(btn);
+});
+document.addEventListener('keydown',event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey||event.repeat)return;
+ const k=event.key;
+ if(k==='ArrowLeft'||k==='ArrowRight')advance(k==='ArrowLeft'?-1:1);
+ else if(k==='Escape')stop();
+ else if(k===' '&&event.target.tagName!=='BUTTON')sequence();
+ else if(/^[1-4]$/.test(k)&&Number(k)<=order.length)pick(Number(k)-1);
+ else return;
+ event.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+draw();
+</script>
+</body>
+</html>

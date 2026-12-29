@@ -1,0 +1,200 @@
+source,label,text_id,seed,sha256,old,corrected,transcript,normalized
+alternative-voices.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+alternative-voices.csv,r3,stress21,2026,27e8a67652a98b07d6cd78deac8e389a787384b613d9264cc6e500897509910e,2,0,1、2、3、4刚好够我们分,一、二、三、四刚好够我们分
+alternative-voices.csv,r31,stress21,17,7d6f91e78174aa8e1fd42b42778753c006088165844bc9939b4619002e94df31,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+alternative-voices.csv,r31,stress16,42,f7c4ad02f03b325018313baa43c4db09df6b050f5bd3938cfd5d56961e7a782f,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+alternative-voices.csv,r31,stress21,2026,623eb0913f8f08a4a484a3fb3bedab6f91fadda0d02bb5fe3f0dd0fa808d49c1,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+alternative-voices.csv,c2,stress21,17,f03d8c364a1a7e0827ee388a11c10b9dcadb6e2d53abeed0f17f1da0adea6cf1,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+alternative-voices.csv,c2,stress16,42,1303657f0f8f1ba0f855d78c0b36a8ac183ec1ca9f6149b93727d1961978099e,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+alternative-voices.csv,c2,stress21,2026,663e51bc4c97aaf04a11776a21a3310ce00532683bbb29a3e876c1c9ef558d3d,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+alternative-voices.csv,stock,stress21,17,7246cba33c3f550ffb95beb2a825201d602e83db5b2dad913df60c40d0890914,2,0,1 2 3 4 刚好够我们份,一 二 三 四 刚好够我们份
+alternative-voices.csv,stock,stress21,42,7e2ff5da2f55520cdb7e0acd3bb35c91d8bacd07cd621e35c3d68610baf6016f,2,0,1234刚好够我们分,一二三四刚好够我们分
+alternative-voices.csv,stock,stress21,2026,937a48bd3a1c1b0839bc39d3a74454ce38574231863938738421929d9db7de63,2,0,1234 刚好够我们分,一二三四 刚好够我们分
+alternative-voices.csv,base3,stress21,17,ed797ac0a6c4e77aaa5be5af5cafa0915185f70c50050a691fbec31f5315956d,3,1,1 2 3 4 刚好过我们份,一 二 三 四 刚好过我们份
+alternative-voices.csv,base3,stress21,42,842b51088584236738a82b1488da86f4db4952dc388d25e44dc026b0c80b8478,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+alternative-voices.csv,base3,stress21,2026,38bf190389d870f9a8c180a11b7c4a5bc8c715f4141c4abf43514ec5dc150cca,2,0,1234 刚好够我们分,一二三四 刚好够我们分
+alternative-voices.csv,c66,stress18,17,9daf34f2dbb6d8c31d7c512804a0e5eddc4e808a7521042f237a2447f25e5fea,2,1,请在星期五上午9点拜到实验室集合,请在星期五上午九点拜到实验室集合
+alternative-voices.csv,c66,stress21,17,4de07a172884a9cefaf0b4221f442b2292e43f23fded2ed38858a4aa742cae57,3,1,1234 刚好过我们分,一二三四 刚好过我们分
+alternative-voices.csv,c66,stress21,42,ba6837204f7923ca8ac1b0c51d8df9c3f7ed693ab13e231490bb830c4a25f172,2,0,1234 刚好够我们分,一二三四 刚好够我们分
+alternative-voices.csv,c66,stress21,2026,32dca874fcc33bd3824626e3b0cec34b4a9532f0b8e5ee1391265d1aed8cb9d3,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+alternative-voices.csv,d66,stress21,17,1441b01d3e5610e604a1403708843493c26ec7c36ef4e30bf96fd2048b8de62d,2,0,1234 刚好够我们份,一二三四 刚好够我们份
+alternative-voices.csv,d66,stress21,42,bbb089d5642952e67554c06c79b762300421ca0c40a7090d965ae6ceffc37c3e,2,0,1234 刚好够我们分,一二三四 刚好够我们分
+alternative-voices.csv,d66,stress21,2026,0c3851e39830f7d5e94283bacb1d4a36473ed82b37a877fb95d58037f89fed12,3,1,1234 刚好过我们分,一二三四 刚好过我们分
+alternative-voices.csv,a46,stress21,17,bad6c6eb46ad9fb9a16c04cddb17f73083c52d2d824baf57394ea529ce34eecb,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+alternative-voices.csv,a46,stress21,42,da2446b088b8446db5ea623cecea993025fe2813f8e603ade54cc8af364c3515,2,0,1234 刚好够我们分,一二三四 刚好够我们分
+alternative-voices.csv,a46,stress21,2026,bc6f5e8b08615e9d8249eae0e86a9b4591cfcb1c8cf27f1c3a1a0a0210f2e61b,3,1,1234 刚好跟我们分,一二三四 刚好跟我们分
+r3-review.csv,B_1,hard19,17,d2bbc048ebcf57f7c0836be0d1feedf9e888353f88ccd6aca911b7f66f1e8258,1,0,123茄子,一二三茄子
+r3-review.csv,B_3,hard19,17,feb9b3b33597c4249222c07d30c277a64ef44cb1679b13c37a3363481d1f69c0,1,0,123茄子,一二三茄子
+r3-stress.csv,r2,stress16,17,0cde5e70596ea2dec8dba728d74bb1f6e9c9f32fa98ac25189080444dec83cd6,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r3-stress.csv,r2,stress21,17,187aa2f18e2184a77a17fba4d74c448677c42fff7d781315c967b29a2fbfff7a,3,1,1 2 3 4刚好够我们3,一 二 三 四刚好够我们三
+r3-stress.csv,r2,stress16,42,95038635fea29f9d3c856a27755cf7bc8a8aa286a92c03ccd1dbd8cb7d9adc50,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r3-stress.csv,r2,stress21,42,6641dc55d1cc5e649df4fa79503a77cf4f8bc82dd13f2ec46447697f731d7f3d,2,0,1234 刚好够我们份,一二三四 刚好够我们份
+r3-stress.csv,r2,stress21,2026,dd5961274c42f818debc78059c229927b8d814a1207197671e23b5ac6c71e281,3,1,1 2 3 4 刚好跟我们分,一 二 三 四 刚好跟我们分
+r3-stress.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-stress.csv,r3,stress21,2026,27e8a67652a98b07d6cd78deac8e389a787384b613d9264cc6e500897509910e,2,0,1、2、3、4刚好够我们分,一、二、三、四刚好够我们分
+r3-stress.csv,m05,stress21,17,2276e0e6c516053534fd21a12286837440f1fa0a7fbe237127744c4f954ba165,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r3-stress.csv,m05,stress21,2026,1397d5961f02c7bbd65b5da45a881a9635a0a73022e82fda6e406ef8cc5fc544,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,r3,stress21,2026,27e8a67652a98b07d6cd78deac8e389a787384b613d9264cc6e500897509910e,2,0,1、2、3、4刚好够我们分,一、二、三、四刚好够我们分
+r3-tuning.csv,h8,stress21,17,4aee1f931f6b5a6fc4faf087bdced4c85ea1f96c25c6771337e4ee57d09f1b74,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,h8,stress21,2026,38b5748f3bd265a60083c6ebc529bac20d0d13732f35332e7ae942083b9ef7c6,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,s6,stress21,17,e5d930a24e97ab69003d547a83f1d8d3198ceb91f9e9b2bcbd581f589299aa53,2,0,"1,2,3,4,刚好够我们分","一,二,三,四,刚好够我们分"
+r3-tuning.csv,s6,stress21,2026,51cae226b8bcbfa69f1caba4cc284a04112b85db9191ef0e00f86dd272859157,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r3-tuning.csv,d6,stress21,17,7c678b7c665f38fdb415d21b09c0d521d79212792bcce0bba90e1c0ea3757ebd,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,d6,stress21,2026,c17746e0d8adfd8d72b5ad426556d73c52b50918aa7b0969ece71674c209ae76,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r3-tuning.csv,r3p2,stress21,17,ffb9ed15a2b38686bca7c1fe49be781eca2a2a785add8615e47466ba830b409b,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,r3p2,stress21,2026,5d8e391178830142911b30c6d475d2bfacd7512d0ed7116dc510116927adfa08,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,h8p2,stress21,17,64cfd46567a40e25e7347b9246cf18bcbe10a114cd29e4edf5e3ed5ef8967263,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,s6p2,stress21,17,a7ec7c3cbd90ef927003462a08d16c14cf19ec5ffe805ea5901c3d27a25f6e2e,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r3-tuning.csv,s6p2,stress21,2026,5dbf7e697fdb750d6c2d692d0b0916c8f3e0168a7811d00db8bf722f5f5e2315,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r3-tuning.csv,h8p3,stress21,17,8d2eeff74fd9ccb69db2caf2d8b7c81ea15a2cecd136c8af8752c21492ad3adb,2,0,1、2、3、4 刚好够我们分,一、二、三、四 刚好够我们分
+r3-tuning.csv,s6p3,stress21,17,002f68f067b0b463bf6b7aa4aa381e9e6f7a0418479a91d55813737a54993cdb,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r3-tuning.csv,s6p3,stress21,2026,83816477e19884f34d99c8d82c4973ca061f02e5cedd9dad3594719e8c60851e,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r3-tuning.csv,d6p2,stress21,17,170102df0e0298462e612b14f13d753c53c51a9f85a36f1b963334b31ae8c10a,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,d6p2,stress21,2026,db30d7c944a6a00f669723e8649cbeae72ce4286909bd9bcfcbefc87a14a7184,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r3-tuning.csv,d6p3,stress21,17,a516ca56325d5ba277394f7400e669921c0d524bca406c7e2751365776839ad3,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r3-tuning.csv,d6p3,stress21,2026,71204c7cef6b110956ae2ed64b9b9dae8ca83b1dd1f317dbe3d4a66f73b65d20,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r31-bands.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-bands.csv,r31,stress21,17,7d6f91e78174aa8e1fd42b42778753c006088165844bc9939b4619002e94df31,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-bands.csv,c2,stress21,17,f03d8c364a1a7e0827ee388a11c10b9dcadb6e2d53abeed0f17f1da0adea6cf1,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-bands.csv,MXEQ,stress21,17,34210e30760ab9aa5be0f6c2103f768d210b3cf798a911315d28b9a31ef88652,3,2,1、2、3、4 刚好够我们的3,一、二、三、四 刚好够我们的三
+r31-bands.csv,High,stress21,17,7302f85f887cd3ded36eb7f035c9da1a97da02c69ad5128c47781d88868ef8e1,3,1,1、2、3、4 刚好够我们的分,一、二、三、四 刚好够我们的分
+r31-bands.csv,Mid,stress21,17,aef46c592c6fd1803e9b2373bcd49494a40735bb0d170f4b5ec672d31e1a6bbe,3,2,1、2、3、4 刚好够我们的3,一、二、三、四 刚好够我们的三
+r31-bands.csv,Hiss,stress21,17,73c58c193c2b23397f1f26e44e6d79b5178c41c7892aba6cf0f15df5d7ef4631,3,1,1、2、3、4 刚好够我们的分,一、二、三、四 刚好够我们的分
+r31-bands.csv,Form,stress21,17,3c459b633c9361654e21464af6af898a4dd0870054d225c2b4659be64fb05a34,3,1,1、2、3、4 刚好够我们的分,一、二、三、四 刚好够我们的分
+r31-bands.csv,Form2,stress21,17,af7767bc2e13c2911f1eba874ae25a6634a237e0ae369e02fd47b90da262f68e,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-bands.csv,Steady,stress21,17,e22dfb8ee693a38ef6feb410178023da40ea2b6a17454c5c5e719dd7f9a5c278,3,2,1、2、3、4 刚好够我们的3,一、二、三、四 刚好够我们的三
+r31-bands.csv,Air,stress21,17,e4d33d408d7459f84701cea15e17dfa398d50a0528ad708f485f866bfc9130e2,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-bands.csv,Cform,stress21,17,5c3614ef10f21a47ae0f8a9462121fd9abd875506cce7004c67d1d848e69c3ff,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r31-bands.csv,Chigh,stress21,17,0ed8a695fd4334828a698f582638f4235f32909ae1707c39c62326a71fdc9928,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-delivery.csv,default,hard20,17,134d40cd080dfc983e7b183a092207deee4e4ee3ef7c51b45490b5e8f23b6761,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,default,hard20,42,7bfadb4d62e0a4dd3a3be51fd6f669e31e9e9128cc87d944759f05a444925a70,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,default,hard20,2026,bacef16e4cf72b4315568edfab61969a90f063df121887b042c379a4d2cbc94e,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,calm,hard20,17,b96aa43c739e23496320aa485d62e23cd1387e51c07e240dc4fae2344590d6c1,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,calm,hard20,42,7fe2d3d1d0c6790b2eff61de8ef4f14be7ad993c280898860ddefef8e3498b71,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,calm,hard20,2026,6aac8c1311ef408d29de3905950fb141f8e968cfd7418e9655f5febcd1282176,3,0,今天是12月30日明天也一起来吧,今天是十二月三十日明天也一起来吧
+r31-delivery.csv,bright,hard20,17,4f6405544c7d90061f7d356b333c86a3ad26611117c1475e765823fcc8cd8cf6,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,bright,hard20,42,d623dc7341f41095dcb8bf2409d81ec7c596db068fad916c1f068bae82e60a06,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,bright,hard20,2026,eb8194b18ebe191d03caa0d618808b5d59ed0a12b4e161c8b7c32459fcda082c,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,lively,hard20,17,ef2b0fdaee634b7d731e87dbd20f9b696e347eb9ba903d732afb8a10c0a4a542,3,0,"今天是12月30日,明天也一起来吧!","今天是十二月三十日,明天也一起来吧!"
+r31-delivery.csv,lively,hard20,42,ddbf774c2580f99c51d99ac93c21904cb936690c62d58104abbf8733f2b0f274,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,lively,hard20,2026,1e6f722617120797dee69e42d6000acacecd75b9135608a69bc40cd805233ac5,3,0,"今天是12月30日,明天也一起来吧!","今天是十二月三十日,明天也一起来吧!"
+r31-delivery.csv,gentle,hard20,17,c7dc0a436a82549f779cf96f43a440d42b32c742d945117f9d4a63ce17cdc274,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,gentle,hard20,42,4df9fb194a83fc61d4e42375912abc8e4a35233b000485b1c97e1c13cd48dac0,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-delivery.csv,gentle,hard20,2026,7d946c781747c9ed7627ac51d1a649abd628261c96bcfba21556d72a1758b498,3,0,"今天是12月30日,明天也一起来吧。","今天是十二月三十日,明天也一起来吧。"
+r31-dev.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-dev.csv,r3,stress21,2026,27e8a67652a98b07d6cd78deac8e389a787384b613d9264cc6e500897509910e,2,0,1、2、3、4刚好够我们分,一、二、三、四刚好够我们分
+r31-dev.csv,mx3,stress21,17,7d6f91e78174aa8e1fd42b42778753c006088165844bc9939b4619002e94df31,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-dev.csv,mx3,stress16,42,f7c4ad02f03b325018313baa43c4db09df6b050f5bd3938cfd5d56961e7a782f,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-dev.csv,mx3,stress21,2026,623eb0913f8f08a4a484a3fb3bedab6f91fadda0d02bb5fe3f0dd0fa808d49c1,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r31-dev.csv,x6,stress21,17,7545de8d78205a348ef37e35eafb3c952616c2fc0328d07b888ff029006ad08b,3,1,"1,2,3,4,刚好够我们三","一,二,三,四,刚好够我们三"
+r31-dev.csv,x6,stress21,2026,a96ae2fe17569ad0537476f17ed03908963448a06a0a5e4f0d0a2e7965c61b2f,2,0,1234刚好够我们分,一二三四刚好够我们分
+r31-dev.csv,c2,stress21,17,f03d8c364a1a7e0827ee388a11c10b9dcadb6e2d53abeed0f17f1da0adea6cf1,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-dev.csv,c2,stress16,42,1303657f0f8f1ba0f855d78c0b36a8ac183ec1ca9f6149b93727d1961978099e,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-dev.csv,c2,stress21,2026,663e51bc4c97aaf04a11776a21a3310ce00532683bbb29a3e876c1c9ef558d3d,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-dev.csv,c5,stress21,17,969eaddef72fbedbbdccc119f21d6d4ce7b7dc366005aeb0b9066ebd70d20095,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-dev.csv,c5,stress16,42,41b405ffa6e11477a0c0fa8e36098e7d993af2dd1005165912069bc54e1d2ee0,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-dev.csv,c5,stress21,2026,cfa0c833dd76773b6202d2fa786b82a57f4641904f42c829921a4ce6291580fe,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-dev.csv,v2,stress21,17,a4c32b2b38cdc8e4331865222763b72d91bdad3a231223e50e40e969db44b922,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-dev.csv,v2,stress16,42,939760589429eba7ca662d8dc52e97eeec553383b6f3e349647c8a071549d9ca,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-dev.csv,e8,stress21,17,1d92f932c45c1cc807cdd560873f0f1adc401540f4284464a49c424c59aa2745,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r31-dev.csv,e8,stress21,2026,0450beb4bdc9a25dbe3e3a0c3b70803847e6859cb36ec4e034e138af1f534768,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-holdout.csv,r3,articulation01,83,849a7b03fca7c1882e16bfa7657be0647f35b6413c465d456c6ad83d1a2d39dd,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,r3,articulation01,607,b6b72ea4f5e6ebf5ebf7e11ca46fe8cbeaca072a95540a9aa0f585c1fed30455,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,r3,articulation01,9421,279551fa730fd60e789b8860ff1375a2aadfbfc690b344df7aa32e32d00cdbe5,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,mx3,articulation01,83,e4899c5889563d1d065e5342694c999956347b70647a50db50e2be2e3cfb53c5,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,mx3,names05,607,26e01a194bd89880a3854cdc774d4709f246bbb2026b4e1b1f2229b780dc5f39,2,4,1200好像很喜欢你送的礼物,一千二百好像很喜欢你送的礼物
+r31-holdout.csv,mx3,articulation01,607,14a79ad68fd0f2027253415269bc92e8675b68fd1b002e6e1a1228762a79df99,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,mx3,articulation01,9421,42766026eb61472d3f8952ec54a1c0a5dfbc935da118ea96e23dd2b0bcec6750,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,c2,articulation01,83,932c0709816110376a450553c85ecb2b19f43bb67d34bbb3c113b1bbc7d68f7f,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,c2,articulation01,607,01a877484a3dc71b7cbac2f07f77a9088ee0a4005a9fd429c1049e622503e3da,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,c2,articulation01,9421,641c5562db3cf83d4e8f3a983996773ceae534b7a41581904d638643effa6a1d,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,r3strong,articulation01,83,5a4e086375a294ee0c15beb478e4fa7972c8790eb49675646b04fe17a1ac3122,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,r3strong,articulation01,607,7c0b4ff1a1da8854a8626a1df9626d287445497163ea173dcfaed3eb0f01876e,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,r3strong,articulation01,9421,4f537a5b52fdc7c2a743d952e5a6053e0b8cede083741f8f6583f595c638d0c8,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,mx3off,articulation01,83,80d0368d9f9bee02aa44dcb8d81d697eab22ada2c50f61e79aa5a3ddd1611695,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,mx3off,articulation01,607,623647b16e1c92e4acc54ed51cc738086796670882702cf354b0410b11b94aae,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-holdout.csv,mx3off,articulation01,9421,66a87c2b2150cff110eb23b4429c370d0561d44087bc54336a3531988e034fb1,1,0,下午4点20分在西侧站台等我,下午四点二十分在西侧站台等我
+r31-pref.csv,base,stress21,17,f03d8c364a1a7e0827ee388a11c10b9dcadb6e2d53abeed0f17f1da0adea6cf1,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-pref.csv,base,stress16,42,1303657f0f8f1ba0f855d78c0b36a8ac183ec1ca9f6149b93727d1961978099e,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-pref.csv,base,stress21,2026,663e51bc4c97aaf04a11776a21a3310ce00532683bbb29a3e876c1c9ef558d3d,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-pref.csv,e1,stress21,17,0f9545c5ce8d350a83990dde35ece45b0fb590f276c023d3db6a9618b8701b33,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-pref.csv,e2,stress21,17,73bdb3abcb861a3d1a923ab938c25f6c93c9617cd4e67cce7614ee8fe33bacbf,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-pref.csv,e2,stress21,42,735489da0693adff46f78a1efa1d9c9311159d3f1c8eb7179f4c38e9c1714f47,3,1,7、2、3、4刚好够我们分,七、二、三、四刚好够我们分
+r31-pref.csv,e2,stress21,2026,05ecd91d77e0378cfd066a5b485b2eec9ad5521845683f3a2cf80da23a2e98ba,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-pref.csv,e3,stress21,17,e62e7bd049f822b45f73634db7ddf5fe66f003abf5605a316278ea0266783e6d,2,0,"1,2,3,4,刚好够我们分","一,二,三,四,刚好够我们分"
+r31-pref.csv,e3,stress21,42,652e6887ff716fd80f88b088a422b47389bde1d59d52684a1a2f3fb301bd3be9,2,0,1234 刚好够我们分,一二三四 刚好够我们分
+r31-pref.csv,e3,stress21,2026,a3785b625897946497e087a6d409ad682255b9aa30d05d560d44dd2bf68944dd,2,0,"1,2,3,4,刚好够我们分","一,二,三,四,刚好够我们分"
+r31-refine.csv,r31,stress21,17,7d6f91e78174aa8e1fd42b42778753c006088165844bc9939b4619002e94df31,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-refine.csv,r31,stress16,42,f7c4ad02f03b325018313baa43c4db09df6b050f5bd3938cfd5d56961e7a782f,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine.csv,RF1,stress21,17,a1da420266bd3a3c0a0b58ebfaf3615c2d79ff3ef6c2716cd3e261b5431c6a75,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r31-refine.csv,RF1,stress16,42,bf7dc1162f63f66fe4915b704b2a3e8e0144a0186ee31732698c1fe1d38fdba4,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine.csv,RF2,stress21,17,487fbe7b0b26089be0f85e734b8e6592dafa644d8ff5255859565679add748d5,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-refine.csv,RF2,stress16,42,85e275d51952226aca6ee958d8c1397556626f2e46af093cde0beb42dd8f633d,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine.csv,RF3,stress21,17,06a145f81aa86c1bf74fd2ad3306af77c2ea11a518a3f39aa4c29a4d03b64de0,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-refine.csv,RF3,stress16,42,c277847fe236b98fa3291ef4d67a5fb2b2d7428e8fe3b05d5260fccf560421f1,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine.csv,RF3b,stress21,17,e3e60868825e8f5e6950ab1f2228048b152184a1aa06426f10e4e6687e60ed3f,3,1,1 2 3 4 刚好够我们3,一 二 三 四 刚好够我们三
+r31-refine.csv,RF3b,stress16,42,55829f1c0675297cb99522c700d3cf39d6135fad713323a02cd2979bb22a0ff5,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine.csv,RF3off,stress21,17,81460d7ac588ba3e6b57c071a3a765fb41754cc0a03475a73366fa9a12bc2035,3,1,1 2 3 4 刚好够我们3,一 二 三 四 刚好够我们三
+r31-refine.csv,RF3off,stress16,42,0d8dfb1f150fbf397be45a4280e709110ce56db5c7402532837a266b14959ba4,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine.csv,RF4,stress21,17,69c4040170b7730b5b52a72d212dea1c5929c3a7dc148bf5ce47eea9adbb9ea3,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-refine.csv,RF4,stress16,42,7d350b103e01dc483d714e835b4330912433c732a6b32b389769358ec0940c8f,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine.csv,RF5,stress21,17,488e321c7c1c95057dd3fcf5128dca63e02c5adb4205ebceefb07d40f7327187,3,2,1、2、3、4 刚好够我们的3,一、二、三、四 刚好够我们的三
+r31-refine.csv,RF5,stress16,42,ccbe95ca71ddf07df6e975c9da81b3cc2cd703f76111d23230c6410e1c7c8606,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-refine2.csv,r31,stress21,17,7d6f91e78174aa8e1fd42b42778753c006088165844bc9939b4619002e94df31,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-refine2.csv,r31,stress16,42,f7c4ad02f03b325018313baa43c4db09df6b050f5bd3938cfd5d56961e7a782f,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,c2,stress21,17,f03d8c364a1a7e0827ee388a11c10b9dcadb6e2d53abeed0f17f1da0adea6cf1,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-refine2.csv,c2,stress16,42,1303657f0f8f1ba0f855d78c0b36a8ac183ec1ca9f6149b93727d1961978099e,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,RFa,stress21,17,3510ce9d8d6b55579e1f1d4b4168b1eb9eab43a0edd86c3f90a1dd758a32aa92,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r31-refine2.csv,RFa,stress16,42,b948320ef1c387095d9058c83c086cd199aa552ab56ed176cc6cb575b0e0b76c,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,RFb,stress21,17,3a57745f4770c4e5d8e3a44330bd27d879ef9f6f2af1ed6dd41f029141376dcf,2,0,1、2、3、4 刚好够我们分,一、二、三、四 刚好够我们分
+r31-refine2.csv,RFb,stress16,42,a392cfadc76e62d1d7de033c42f23460d9c64be71ea8a37a80956588cfc8fab5,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,RFc,stress21,17,5623d050336af0d8e92cea52e649aa4eba4f53084ff6f08de1ed106f3e294e58,2,0,1、2、3、4 刚好够我们分,一、二、三、四 刚好够我们分
+r31-refine2.csv,RFc,stress16,42,4d42559702e551d49dfec36d80fe0f69e381a69e731c3a0ea62ff7731a69d644,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,RFe,stress21,17,64639fd592f2eba96e443c5fceb0d7b887324bb189b44bcd7d3acd904f611c8c,2,0,1、2、3、4 刚好够我们分,一、二、三、四 刚好够我们分
+r31-refine2.csv,RFe,stress16,42,4d92713ab606f237a076ecd55c2e86a357b061614f411369f2229c3ec33539e6,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,VG1,stress21,17,9a892f13132976dfdfa31b699d85172e8ab064c4e5ae68fac1e3ed4dd4ec4f73,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-refine2.csv,VG1,stress16,42,5b0e45291b4e3adf7142f63b1b09440d494f4f303b6e2ef304062c3bed2ca565,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,SG1,stress21,17,a3681e7f4b55e23c4799cbdbf690c81f546cec6edf0a8d8a9af78e3b9a1408cb,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r31-refine2.csv,SG1,stress16,42,e147d504739112476469354e729a8d7e6cdd5fb46b2a6a8fccf12f9be21591e7,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,DG1,stress21,17,67a6678d9b93687154acd50125a0bd0060beefe05fe504447319d678fb1b1575,3,1,1、2、3、4 刚好够我们3,一、二、三、四 刚好够我们三
+r31-refine2.csv,DG1,stress16,42,7565b997d4e1929d43fc2307273071855641d1b08b7caca771a2def572f6bba1,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,FG1,stress21,17,07bf08b82ff3cc0ae46fc63a20b5f6b7ce65e68d8e10a14e747d47a6a9d72599,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-refine2.csv,FG1,stress16,42,abf41598ba8dd34ee12cd25f39681da712f3d0787043248fce46f5164d214e4a,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,VG2,stress21,17,c268ca36594ce05893038938b2c7a16b74cbcbc60a9686f5dfa027322475bdbd,2,0,1、2、3、4 刚好够我们分,一、二、三、四 刚好够我们分
+r31-refine2.csv,VG2,stress16,42,4b337263d6041dfb6eaa4c48a3ae4a6769b33c11e7e40b17bcf0cb2f221c0156,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-refine2.csv,SG2,stress21,17,73d6849dd4c56ba649a69609988be88c614e94d12a5657c4f5a8e2fd2c12a981,2,0,1、2、3、4 刚好够我们分,一、二、三、四 刚好够我们分
+r31-refine2.csv,SG2,stress16,42,e19d9f393ff0fb012bf3087e98879a1eb0e854329c370dde73de0f2f14a93b31,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-resynthesis.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-resynthesis.csv,r3,stress21,2026,27e8a67652a98b07d6cd78deac8e389a787384b613d9264cc6e500897509910e,2,0,1、2、3、4刚好够我们分,一、二、三、四刚好够我们分
+r31-resynthesis.csv,r31,stress21,17,7d6f91e78174aa8e1fd42b42778753c006088165844bc9939b4619002e94df31,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-resynthesis.csv,r31,stress16,42,f7c4ad02f03b325018313baa43c4db09df6b050f5bd3938cfd5d56961e7a782f,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-resynthesis.csv,r31,stress21,2026,623eb0913f8f08a4a484a3fb3bedab6f91fadda0d02bb5fe3f0dd0fa808d49c1,2,0,"1,2,3,4刚好够我们分","一,二,三,四刚好够我们分"
+r31-resynthesis.csv,c2,stress21,17,f03d8c364a1a7e0827ee388a11c10b9dcadb6e2d53abeed0f17f1da0adea6cf1,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-resynthesis.csv,c2,stress16,42,1303657f0f8f1ba0f855d78c0b36a8ac183ec1ca9f6149b93727d1961978099e,1,0,"我数到3,我们就一起跳下去","我数到三,我们就一起跳下去"
+r31-resynthesis.csv,c2,stress21,2026,663e51bc4c97aaf04a11776a21a3310ce00532683bbb29a3e876c1c9ef558d3d,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-resynthesis.csv,M1,stress21,17,8474c9434c6f072478b56e2e469e9bdd8487d6bbbb7e94ff1c57bdf3adb98e12,3,2,1、2、3、4 刚好够我们的3,一、二、三、四 刚好够我们的三
+r31-resynthesis.csv,M1,stress21,2026,83aa0fda8a4c52baa7c05facba24b91d49de33191d410051e9d52de5eb22bdf5,2,0,1234刚好够我们分,一二三四刚好够我们分
+r31-resynthesis.csv,M2,stress21,17,d04e5593c3dbbafd3659ee8e1abf99d61a78881167b518cf108a7ca5fa80c13b,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-resynthesis.csv,M2,stress21,2026,4ab7923ae448ad8a2706c10eb6379ea5d6f06f93aadbefc2ad492bb7220029d7,2,0,1 2 3 4刚好够我们分,一 二 三 四刚好够我们分
+r31-resynthesis.csv,M3,stress21,17,7d41f33c3fd52429152c12e73b38715d606b1d311c327d7c0adce81e97fb0981,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-resynthesis.csv,M3,stress21,2026,d213029452f88df8944c7d30ab4dc8b10d1e73b36ed25b7f0da7d96ac3c73252,2,0,1、2、3、4刚好够我们分,一、二、三、四刚好够我们分
+r31-resynthesis.csv,M4,stress21,17,c99360adca20ab8a634788c95d0c2e56768760452817f19045bb188f673275c2,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-resynthesis.csv,M4,stress21,2026,cff711720232bb006acf61b366990be6341ae5539c3b57396ac33af4e566ff51,2,0,1 2 3 4刚好够我们分,一 二 三 四刚好够我们分
+r31-resynthesis.csv,C,stress21,17,d759475290ba845d95f8ecfeae5407e07eebf981692bc204e51c4e4ca685dfde,3,1,"1,2,3,4,刚好够我们的分","一,二,三,四,刚好够我们的分"
+r31-resynthesis.csv,C,stress21,2026,73312eb03934fa79672d508428438da4c5ad4c073e7ee0148a37fbeac3f1f9e0,2,0,1 2 3 4刚好够我们分,一 二 三 四刚好够我们分
+r31-spectral.csv,r3,stress21,17,bc3bbd84a9f68b6ed87ca466e098596cdc48c5f393ddcd40329b1cd2fdbee62e,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-spectral.csv,r31,stress21,17,7d6f91e78174aa8e1fd42b42778753c006088165844bc9939b4619002e94df31,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-spectral.csv,c2,stress21,17,f03d8c364a1a7e0827ee388a11c10b9dcadb6e2d53abeed0f17f1da0adea6cf1,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-spectral.csv,M960g100,stress21,17,ddd72dc8d0bcc1a4403bb347eb5ef858c7022c50005cb5e2d7f9e35832699e01,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-spectral.csv,M2400g70,stress21,17,23f58dd6572a8403254f8b6a6fb71eb6d32f170c923156c631f6379003c749b4,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-spectral.csv,M2400g110,stress21,17,2140cd4ea96e759ddfb73c3160d48cbe4bc726f791d85d5e730cb3d2f6beddd9,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-spectral.csv,M2400g165,stress21,17,8c15271f9e74ffb006bb5822f131dc439279b674dd3968b4d23df0111b885a95,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-spectral.csv,C960g100,stress21,17,e00c6cbe54995989b9bf064702cb14f70ee8c09506f1cb8fc79df5f4ddd27d2d,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-spectral.csv,C2400g70,stress21,17,e96c5c5d9044ece657622ed1922ad410598dd14594c11bef60b91fc8a7dd9908,2,0,1 2 3 4 刚好够我们分,一 二 三 四 刚好够我们分
+r31-spectral.csv,C2400g110,stress21,17,4e983b5f17b9864394e45b0c672f036a5dc799f7f4fcb28cfac18c0d95d064f6,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r31-spectral.csv,C2400g165,stress21,17,5829f91d456b09cb47a3543c36af512fc83d9247c59a629e2b1a7b431b6e7b06,3,1,"1,2,3,4,刚好够我们3","一,二,三,四,刚好够我们三"
+r31-spectral.csv,RF3,stress21,17,8e56de948c608068c9a380214e0dbbb3a8790eecad24cf4db663cc80b5aff63f,3,2,"1,2,3,4,刚好够我们的3","一,二,三,四,刚好够我们的三"
+r31-spectral.csv,RF3b,stress21,17,40045f3cafb0957f6a3c1bf24db60cbdcbee66322fafc84267a1f2167e99f3d8,3,1,1、2、3、4 刚好够我们3,一、二、三、四 刚好够我们三
+r31-spectral.csv,RF5,stress21,17,87026a29b8f932e00dd198e28f59a1088068db44d04f9542369bd3b69e631cb8,3,2,1、2、3、4 刚好够我们的3,一、二、三、四 刚好够我们的三

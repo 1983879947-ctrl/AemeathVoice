@@ -36,7 +36,7 @@
 | 14 kHz 局部突出量中位数，dB | 9.01 | 2.15 | 1.23 |
 | 14 kHz 局部突出量超过 5 dB 的条数 | 120 | 0 | 0 |
 | SenseVoice 音节差异 ↓ | 39 | 25 | 29 |
-| Whisper 音节差异 ↓ | 57 | 37 | 41 |
+| Whisper 音节差异 ↓ | 49 | 33 | 37 |
 
 R3 相对 R2 的短时音高残差低约 19%，40 句中有 31 句降低。Shimmer 在 40 句上都降低。Jitter 差值的 95% 区间跨零。R3 在独立对白上的相似度没有同步提高，尤其 WeSpeaker 低了 0.0165。
 
@@ -53,3 +53,5 @@ python scripts/summarize_paired.py docs/r3-stress.csv --reference r3
 ```
 
 脚本计算每个配置减去基准配置的差值。每次以台词为单位有放回抽样，保留三个种子的配对关系，重复 10,000 次。表中 14 kHz 用中位数，脚本还会给出均值差。`sense` 和 `asr` 分别对应单条解码的 SenseVoice 和 Whisper。其余测量沿用[评测说明](R3.md)。
+
+[转写中的数字换算规则和修订记录](ASR_NUMBERS.md)

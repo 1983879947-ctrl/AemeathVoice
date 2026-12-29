@@ -175,6 +175,17 @@
     <input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="随机" style="width:128px;">
   </div>
 
+  <div id="reviewBox" class="row" style="display:none">
+    <label for="drafts">中文择优</label>
+    <select id="drafts">
+      <option value="1">单次合成</option>
+      <option value="2">两次选一</option>
+      <option value="3">三次选一</option>
+      <option value="4">四次选一</option>
+    </select>
+    <small>逐段核对字音、音色和音高，多次合成会更慢。全部在本机完成。</small>
+  </div>
+
   <button id="synth" disabled onclick="synthesize()" data-page-node-id="ctyunJQge14G1Xzo867cJn">🎵 合成语音</button>
 
   <div id="loading" class="loading" data-page-node-id="vdcJBK0QN7BhmMQJGXCBMM">爱弥斯正在念台词…</div>
@@ -195,6 +206,13 @@ const playerEl = $('player');
 const audioEl = $('audio');
 
 let activeModel = '';
+let reviewEnabled = false;
+function refreshDrafts() {
+  const show = reviewEnabled && $('lang').value === 'zh';
+  $('reviewBox').style.display = show ? 'flex' : 'none';
+  $('drafts').disabled = !show;
+}
+$('lang').addEventListener('change', refreshDrafts);
 let audioURL = '';
 let busy = false;
 
@@ -204,14 +222,17 @@ async function checkHealth() {
     const r = await fetch('/health', { cache: 'no-store' });
     const j = await r.json();
     if (j.status === 'ok') {
-      if (activeModel !== j.model) {
+      if (activeModel !== j.model || reviewEnabled !== !!j.review) {
+        reviewEnabled = !!j.review;
+        $('drafts').value = String(j.web_drafts || 1);
+        refreshDrafts();
         activeModel = j.model;
         for (const name of ['top_k', 'top_p', 'temperature']) {
           if (j.sampling?.[name] != null) $(name).value = j.sampling[name];
         }
       }
       statusEl.className = 'status ok';
-      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? ' · 半精度' : ''}`;
+      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? (j.variant === 'r3' ? ' · 混合精度' : ' · 半精度') : ''}`;
       synthBtn.disabled = busy;
     } else {
       throw new Error(j.message || 'API 未就绪');
@@ -252,6 +273,7 @@ async function synthesize() {
       body: JSON.stringify({
         text: text,
         text_language: $('lang').value,
+        drafts: $('drafts').disabled ? 1 : Number($('drafts').value),
         top_k: parseInt($('top_k').value),
         top_p: parseFloat($('top_p').value),
         temperature: parseFloat($('temperature').value),
@@ -276,7 +298,10 @@ async function synthesize() {
 
     const duration = r.headers.get('X-Duration') || '?';
     const latency = r.headers.get('X-Latency') || (Date.now() - t0) / 1000;
-    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '');
+    const choice = r.headers.get('X-Selected-Drafts');
+    const doubts = Number(r.headers.get('X-Readback-Edits') || 0);
+    const check = choice ? (' · 已择优' + (doubts ? ' · 识别有 ' + doubts + ' 处音节差异，请复听' : '')) : '';
+    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '') + check;
   } catch (e) {
     alert('合成失败: ' + e.message);
   } finally {

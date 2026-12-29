@@ -20,6 +20,8 @@ def main():
     voice.add_argument("--r3", action="store_true", help="选择 R3")
     voice.add_argument("--original", action="store_true", help="选择 E20")
     parser.add_argument("--seed", type=int, default=-1, help="固定随机种子，-1 表示随机")
+    parser.add_argument("--drafts", type=int, choices=(1, 2, 3, 4), default=1,
+                        help="R3 中文每段合成次数。多次择优需安装本地校对模型")
     args = parser.parse_args()
     if not -1 <= args.seed < 2 ** 32:
         parser.error("--seed 需为 -1 至 4294967295 的整数")
@@ -40,6 +42,9 @@ def main():
     import soundfile as sf
 
     reference, transcript = api.resolve_reference(ref, args.ref_text)
+    if args.drafts > 1 and (api.PROFILE.variant != "r3" or args.lang != "zh"):
+        parser.error("择优模式目前只支持 R3 中文")
+    audit = []
     api.init_model()
     language = api._i18n({"zh": "中文", "en": "英文", "ja": "日文"}[args.lang])
     sr, audio = list(api._tts_model(
@@ -49,9 +54,14 @@ def main():
         text=args.text,
         text_language=language,
         seed=args.seed,
+        drafts=args.drafts,
+        audit=audit,
     ))[-1]
     output.parent.mkdir(parents=True, exist_ok=True)
     sf.write(output, audio.astype("float32", copy=False), sr, format="WAV")
+    if audit:
+        print("各段选中的候选序号", [r["draft"] for r in audit])
+        print("识别音节差异（仅供复听参考）", sum(r["edits"] for r in audit))
     print(output)
 
 

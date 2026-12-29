@@ -78,11 +78,18 @@ def _reference(runtime, path, transcript, language):
 
 @torch.no_grad()
 def synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_language,
-               top_k=None, top_p=None, temperature=None, seed=-1):
+               top_k=None, top_p=None, temperature=None, seed=-1, drafts=1, audit=None):
     """Return the same (sample rate, waveform) list as the original inference entry point."""
     net = runtime.vq_model
     cfg = net.aemeath_profile
     language = runtime.dict_language[text_language]
+    if drafts not in (1, 2, 3, 4):
+        raise ValueError("候选次数应为 1 至 4")
+    if drafts > 1:
+        if language != "zh":
+            raise ValueError("择优模式目前只支持中文")
+        from aemeath_review import choose, reviewer
+        examine = reviewer().measure
     chunks = split_mandarin(text) if language == "zh" else [text.strip()]
     ref_ph, ref_bert, prompt, style = _reference(
         runtime, ref_wav_path, prompt_text, runtime.dict_language[prompt_language]
@@ -109,12 +116,20 @@ def synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_l
             )
             return predicted[0, -count:].tolist() if count > 0 else []
 
-        codes, chosen = checked_prediction(predict, len(ph), initial + index, mandarin=language == "zh")
-        runtime.set_seed((chosen + 100) % (2 ** 32))
-        raw = net.decode(
-            torch.tensor([[codes]], dtype=torch.long, device=device),
-            torch.tensor([ph], dtype=torch.long, device=device),
-            refer=None, style_embedding=style, noise_scale=cfg["noise_scale"],
-        )[0, 0].float().cpu().numpy()
-        rendered.append((chunk, level_32k(raw)))
+        def generate(number):
+            start = (initial + index + 104729 * number) % (2 ** 32)
+            codes, chosen = checked_prediction(predict, len(ph), start, mandarin=language == "zh")
+            runtime.set_seed((chosen + 100) % (2 ** 32))
+            raw = net.decode(
+                torch.tensor([[codes]], dtype=torch.long, device=device),
+                torch.tensor([ph], dtype=torch.long, device=device),
+                refer=None, style_embedding=style, noise_scale=cfg["noise_scale"],
+            )[0, 0].float().cpu().numpy()
+            return level_32k(raw), chosen
+
+        if drafts == 1:
+            waveform, _ = generate(0)
+        else:
+            waveform = choose(chunk, generate, drafts, examine, audit)
+        rendered.append((chunk, waveform))
     return [(32000, join_32k(rendered))]

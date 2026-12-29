@@ -221,6 +221,7 @@ class TTSRequest(BaseModel):
     ref_audio_path: Optional[str] = Field(None, description="参考音频路径（可选）")
     prompt_text: Optional[str] = Field(None, description="参考音频对应文本（可选）")
     prompt_language: str = Field("zh", description="参考音频语言")
+    drafts: int = Field(1, ge=1, le=4, description="每段候选数，2 至 4 需已安装校对模型的 R3 中文服务")
     seed: int = Field(-1, ge=-1, le=4294967295, description="随机种子，-1 表示随机")
     top_k: int = Field(PROFILE.top_k, ge=-1, description="Top-K 采样（-1 禁用）")
     top_p: float = Field(PROFILE.top_p, ge=0, le=1, description="Nucleus 采样阈值")
@@ -247,6 +248,11 @@ async def root():
 
 @app.get("/health")
 async def health():
+    review = False
+    if PROFILE.variant == "r3":
+        from aemeath_review import available
+        review = available()
+    preference = os.environ.get("AEMEATH_WEB_DRAFTS", "1")
     return {
         "status": "ok" if _tts_model is not None else "loading",
         "model": MODEL_NAME,
@@ -255,6 +261,8 @@ async def health():
         "version": PROFILE.version,
         "variant": PROFILE.variant,
         "sampling": PROFILE.sampling,
+        "review": review,
+        "web_drafts": int(preference) if review and preference in ("2", "3", "4") else 1,
         "device": _device,
     }
 
@@ -313,6 +321,9 @@ async def tts(req: TTSRequest):
     try:
         t0 = time.time()
         seed = req.seed if req.seed >= 0 else secrets.randbelow(2 ** 32)
+        audit = []
+        if req.drafts > 1 and (PROFILE.variant != "r3" or req.text_language != "zh"):
+            raise HTTPException(422, "择优模式目前只支持 R3 中文")
         result = list(_tts_model(
             ref_wav_path=ref_audio,
             prompt_text=prompt_text,
@@ -323,6 +334,7 @@ async def tts(req: TTSRequest):
             top_p=req.top_p,
             temperature=req.temperature,
             seed=seed,
+            **({"drafts": req.drafts, "audit": audit} if req.drafts > 1 else {}),
         ))
         if not result:
             raise HTTPException(500, "合成失败：返回结果为空")
@@ -347,6 +359,11 @@ async def tts(req: TTSRequest):
             headers={
                 "X-Duration": f"{duration:.2f}",
                 "X-Seed": str(seed),
+                "X-Drafts": str(req.drafts),
+                **({
+                    "X-Selected-Drafts": ",".join(str(q["draft"]) for q in audit),
+                    "X-Readback-Edits": str(sum(q["edits"] for q in audit)),
+                } if audit else {}),
                 "X-Latency": f"{latency:.2f}",
                 "Content-Disposition": f'attachment; filename="aemeath_{int(time.time())}.wav"',
             },

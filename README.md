@@ -4,7 +4,7 @@
 
 [试听 R2 三句](examples/aemeath_r2.wav) · [同一句对比，先 E20 后 R2](examples/e20_vs_r2.wav) · [安装指南](docs/INSTALLATION.md) · [训练和测试记录](docs/R2.md) · [更新日志](CHANGELOG.md)
 
-[试听 R3 新台词对比](examples/r3_holdout.wav) · [20 句、三个随机种子的复测](docs/R3.md#20-句新台词复测) · [查看 R3 音质改进进度](docs/R3.md)　当前默认模型仍为 R2。
+[试听 R3 四句原声](examples/aemeath_r3.wav) · [试听 R3 新台词对比](examples/r3_holdout.wav) · [20 句、三个随机种子的复测](docs/R3.md#20-句新台词复测) · [查看 R3 音质改进进度](docs/R3.md)　当前默认模型仍为 R2。
 
 ## 先听哪一段
 

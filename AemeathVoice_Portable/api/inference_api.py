@@ -19,7 +19,7 @@ import logging
 import secrets
 import traceback
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 # ============== 路径解析（关键！）==============
 # __file__ = .../api/inference_api.py（主仓库）或 .../AemeathVoice_Portable/api/inference_api.py（精简版）
@@ -211,6 +211,9 @@ class TTSRequest(BaseModel):
     ref_audio_path: Optional[str] = Field(None, description="参考音频路径（可选）")
     prompt_text: Optional[str] = Field(None, description="参考音频对应文本（可选）")
     prompt_language: str = Field("zh", description="参考音频语言")
+    stability: Optional[Literal["off", "light", "balanced", "strong"]] = Field(
+        None, description="R3 中文音高稳定，省略时沿用模型默认设置"
+    )
     drafts: int = Field(1, ge=1, le=4, description="每段候选数，2 至 4 需已安装校对模型的 R3 中文服务")
     seed: int = Field(-1, ge=-1, le=4294967295, description="随机种子，-1 表示随机")
     top_k: int = Field(PROFILE.top_k, ge=-1, description="Top-K 采样（-1 禁用）")
@@ -252,6 +255,9 @@ async def health():
         from aemeath_review import available
         review = available()
     preference = os.environ.get("AEMEATH_WEB_DRAFTS", "1")
+    stability = os.environ.get("AEMEATH_WEB_STABILITY", PROFILE.stability)
+    if stability not in ("off", "light", "balanced", "strong"):
+        stability = PROFILE.stability
     return {
         "status": "ok" if _tts_model is not None else "loading",
         "model": MODEL_NAME,
@@ -261,6 +267,8 @@ async def health():
         "variant": PROFILE.variant,
         "sampling": PROFILE.sampling,
         "review": review,
+        "stability": PROFILE.stability,
+        "web_stability": stability if PROFILE.variant == "r3" else None,
         "web_drafts": int(preference) if review and preference in ("2", "3", "4") else 1,
         "device": _device,
     }
@@ -320,6 +328,11 @@ async def tts(req: TTSRequest):
         hard_cap_sec = max(6.0, text_len * 1.5)
         seed = req.seed if req.seed >= 0 else secrets.randbelow(2 ** 32)
         audit = []
+        stability = req.stability
+        if stability is None:
+            stability = PROFILE.stability if req.text_language == "zh" else "off"
+        if stability != "off" and (PROFILE.variant != "r3" or req.text_language != "zh"):
+            raise HTTPException(422, "音高稳定仅支持 R3 中文")
         if req.drafts > 1 and (PROFILE.variant != "r3" or req.text_language != "zh"):
             raise HTTPException(422, "择优模式目前只支持 R3 中文")
         result = list(_tts_model(
@@ -332,6 +345,7 @@ async def tts(req: TTSRequest):
             top_p=req.top_p,
             temperature=req.temperature,
             seed=seed,
+            **({"stability": stability} if PROFILE.variant == "r3" else {}),
             **({"drafts": req.drafts, "audit": audit} if req.drafts > 1 else {}),
         ))
         if not result:
@@ -368,6 +382,7 @@ async def tts(req: TTSRequest):
                 "X-Duration": f"{duration:.2f}",
                 "X-Seed": str(seed),
                 "X-Drafts": str(req.drafts),
+                "X-Stability": stability,
                 **({
                     "X-Selected-Drafts": ",".join(str(q["draft"]) for q in audit),
                     "X-Readback-Edits": str(sum(q["edits"] for q in audit)),

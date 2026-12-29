@@ -55,6 +55,8 @@ R3 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版�
   "sampling": {"top_k": 20, "top_p": 0.74, "temperature": 0.74},
   "review": false,
   "web_drafts": 1,
+  "stability": "off",
+  "web_stability": "off",
   "device": "cuda"
 }
 ```
@@ -69,6 +71,7 @@ R3 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版�
 | `prompt_text` | 自动匹配内置录音 | 自定义参考录音请填写对应逐字稿 |
 | `prompt_language` | `zh` | 参考录音语言 |
 | `seed` | `-1` | 随机生成。也可指定 0 至 4294967295 的整数用于同机重复生成 |
+| `stability` | `"off"` | R3 中文可选 `"off"`、`"light"`、`"balanced"` 或 `"strong"`。省略时沿用模型默认设置 |
 | `drafts` | `1` | 1 至 4。大于 1 时需要 R3 中文服务和[本地校对模型](REVIEW.md) |
 | `top_k` | `20` | 采样候选数 |
 | `top_p` | `0.74` | 累计概率阈值 |
@@ -77,6 +80,8 @@ R3 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版�
 表中采样默认值以 R3 为准。R2 和 E20 的默认值见 `/health` 的 `sampling`。R3 的 `is_half` 指语义侧配置，声学解码使用单精度。若自动重试，重放时传入响应头中的起始种子即可复现同一套重试逻辑。
 
 默认仅传 `text` 即可。指定 `"ref_audio_path": "basic_121029.wav"` 只会换参考录音，切换权重需重启服务。响应头 `X-Seed` 记录起始随机种子，`X-Duration` 和 `X-Latency` 分别记录音频时长和合成耗时，单位均为秒。
+
+`X-Stability` 返回实际使用的音高稳定档位。`/health` 中的 `stability` 是模型默认值，`web_stability` 是网页初始值。旧版模型的 `web_stability` 为 `null`。非中文请求和旧模型仅支持关闭。示例请求体为 `{"text":"今天的风很温柔。","seed":17,"stability":"balanced"}`。详见[同种子对比](STABILITY.md)。
 
 多次择优的响应头还会给出 `X-Selected-Drafts` 和 `X-Readback-Edits`，前者为各段选中的序号，后者是识别出的音节差异总数。`review` 表示找到了校对资源，首次择优会正式校验文件。`web_drafts` 只影响网页初始值。
 

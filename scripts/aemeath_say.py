@@ -20,6 +20,8 @@ def main():
     voice.add_argument("--r3", action="store_true", help="选择 R3")
     voice.add_argument("--original", action="store_true", help="选择 E20")
     parser.add_argument("--seed", type=int, default=-1, help="固定随机种子，-1 表示随机")
+    parser.add_argument("--stability", choices=["off", "light", "balanced", "strong"],
+                        help="R3 中文音高稳定，可关闭或选择轻微、适中、较强")
     parser.add_argument("--drafts", type=int, choices=(1, 2, 3, 4), default=1,
                         help="R3 中文每段合成次数。多次择优需安装本地校对模型")
     args = parser.parse_args()
@@ -44,6 +46,8 @@ def main():
     reference, transcript = api.resolve_reference(ref, args.ref_text)
     if args.drafts > 1 and (api.PROFILE.variant != "r3" or args.lang != "zh"):
         parser.error("择优模式目前只支持 R3 中文")
+    if args.stability not in (None, "off") and (api.PROFILE.variant != "r3" or args.lang != "zh"):
+        parser.error("音高稳定仅支持 R3 中文")
     audit = []
     api.init_model()
     language = api._i18n({"zh": "中文", "en": "英文", "ja": "日文"}[args.lang])
@@ -55,6 +59,7 @@ def main():
         text_language=language,
         seed=args.seed,
         drafts=args.drafts,
+        stability=args.stability,
         audit=audit,
     ))[-1]
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -292,6 +292,7 @@ def get_tts_wav(
     seed=-1,
     drafts=1,
     audit=None,
+    stability=None,
 ):
     """GPT-SoVITS 主推理函数
 
@@ -305,7 +306,9 @@ def get_tts_wav(
         if ref_free:
             raise ValueError("R3 需要参考录音及对应文本")
         return synthesize(sys.modules[__name__], ref_wav_path, prompt_text, prompt_language,
-                          text, text_language, top_k, top_p, temperature, seed, drafts, audit)
+                          text, text_language, top_k, top_p, temperature, seed, drafts, audit, stability)
+    if stability not in (None, "off"):
+        raise ValueError("音高稳定功能需要 R3 中文模型")
     if drafts != 1:
         raise ValueError("择优模式需要 R3 中文模型")
 

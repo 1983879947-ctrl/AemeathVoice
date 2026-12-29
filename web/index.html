@@ -175,6 +175,17 @@
     <input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="随机" style="width:128px;">
   </div>
 
+  <div id="stabilityBox" class="row" style="display:none">
+    <label for="stability">音高稳定</label>
+    <select id="stability">
+      <option value="off">关闭</option>
+      <option value="light">轻微</option>
+      <option value="balanced">适中</option>
+      <option value="strong">较强</option>
+    </select>
+    <small>减轻发声时的细碎颤动。较强档可能削弱语气变化。</small>
+  </div>
+
   <div id="reviewBox" class="row" style="display:none">
     <label for="drafts">中文择优</label>
     <select id="drafts">
@@ -207,10 +218,14 @@ const audioEl = $('audio');
 
 let activeModel = '';
 let reviewEnabled = false;
+let stabilityEnabled = false;
 function refreshDrafts() {
   const show = reviewEnabled && $('lang').value === 'zh';
   $('reviewBox').style.display = show ? 'flex' : 'none';
   $('drafts').disabled = !show;
+  const allowStability = stabilityEnabled && $('lang').value === 'zh';
+  $('stabilityBox').style.display = allowStability ? 'flex' : 'none';
+  $('stability').disabled = !allowStability;
 }
 $('lang').addEventListener('change', refreshDrafts);
 let audioURL = '';
@@ -222,7 +237,9 @@ async function checkHealth() {
     const r = await fetch('/health', { cache: 'no-store' });
     const j = await r.json();
     if (j.status === 'ok') {
-      if (activeModel !== j.model || reviewEnabled !== !!j.review) {
+      if (activeModel !== j.model || reviewEnabled !== !!j.review || stabilityEnabled !== !!j.web_stability) {
+        stabilityEnabled = !!j.web_stability;
+        $('stability').value = j.web_stability || 'off';
         reviewEnabled = !!j.review;
         $('drafts').value = String(j.web_drafts || 1);
         refreshDrafts();
@@ -273,6 +290,7 @@ async function synthesize() {
       body: JSON.stringify({
         text: text,
         text_language: $('lang').value,
+        stability: $('stability').disabled ? 'off' : $('stability').value,
         drafts: $('drafts').disabled ? 1 : Number($('drafts').value),
         top_k: parseInt($('top_k').value),
         top_p: parseFloat($('top_p').value),
@@ -299,9 +317,10 @@ async function synthesize() {
     const duration = r.headers.get('X-Duration') || '?';
     const latency = r.headers.get('X-Latency') || (Date.now() - t0) / 1000;
     const choice = r.headers.get('X-Selected-Drafts');
+    const stable = {light: '轻微', balanced: '适中', strong: '较强'}[r.headers.get('X-Stability')];
     const doubts = Number(r.headers.get('X-Readback-Edits') || 0);
     const check = choice ? (' · 已择优' + (doubts ? ' · 识别有 ' + doubts + ' 处音节差异，请复听' : '')) : '';
-    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '') + check;
+    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '') + (stable ? ' · 音高稳定 ' + stable : '') + check;
   } catch (e) {
     alert('合成失败: ' + e.message);
   } finally {

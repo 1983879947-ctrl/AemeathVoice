@@ -15,6 +15,7 @@ class VoiceProfile:
     top_k: int = 20
     top_p: float = 0.6
     temperature: float = 0.6
+    stability: str = "off"
 
     @property
     def sampling(self):

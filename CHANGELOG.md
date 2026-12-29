@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### 音高稳定
+
+- R3 的网页、CLI 和 API 加入[可选的局部音高修正](docs/STABILITY.md)，提供四组同种子试听和测试脚本。原有 R3 默认关闭。
+
 ### 计划中
 - 添加 LoRA 训练脚本
 - 支持流式 HTTP API（WebSocket）

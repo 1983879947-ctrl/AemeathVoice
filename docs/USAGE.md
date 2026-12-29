@@ -11,6 +11,8 @@
 
 三组配置均使用纯对白参考，服务会自动配对台词。R3 的 `story_301.wav` 对应“阿列夫一…要解决它的问题，不会太容易。” 默认音色特征已经随 R3 声学模型打包，更换参考可以改变语气，保留训练时的说话人向量。R2 的 `story_153.wav` 对应“你就是太严肃想太多啦，才老是沉着脸。” E20 的 `basic_121029.wav` 对应“和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。”
 
+R3 中文可用[音高稳定](STABILITY.md)。细碎颤动明显时，可固定种子，试听“关闭”和“适中”的区别。它与本地择优可以同时使用，不需要额外下载模型。
+
 ## 直接生成文件
 
 命令行会自己加载模型，无需启动浏览器或 HTTP 服务。省略 `--output` 时，文件保存在仓库的 `aemeath_outputs/` 下。
@@ -20,6 +22,8 @@
 .\.venv\Scripts\python.exe scripts/aemeath_say.py --r2 --seed 17 --text "今天想和你分享一个小秘密。" --output r2.wav
 .\.venv\Scripts\python.exe scripts/aemeath_say.py --original --seed 17 --text "今天想和你分享一个小秘密。" --output e20.wav
 ```
+
+在上面 R3 的命令中加上 `--stability balanced` 可选择适中档。可用值为 `off`、`light`、`balanced`、`strong`。
 
 `--seed` 可选。使用固定种子便于同机对照，设备、依赖或模型变化仍可能使结果不同。
 

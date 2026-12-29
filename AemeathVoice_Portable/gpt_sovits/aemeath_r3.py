@@ -7,6 +7,8 @@ import numpy as np
 import soundfile as sf
 import torch
 
+from aemeath_stability import PRESETS, apply_stability
+
 from aemeath_quality import (
     checked_prediction,
     join_32k,
@@ -78,11 +80,15 @@ def _reference(runtime, path, transcript, language):
 
 @torch.no_grad()
 def synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_language,
-               top_k=None, top_p=None, temperature=None, seed=-1, drafts=1, audit=None):
+               top_k=None, top_p=None, temperature=None, seed=-1, drafts=1, audit=None, stability=None):
     """Return the same (sample rate, waveform) list as the original inference entry point."""
     net = runtime.vq_model
     cfg = net.aemeath_profile
     language = runtime.dict_language[text_language]
+    if stability is None:
+        stability = cfg.get("stability", "off") if language == "zh" else "off"
+    if stability != "off" and (language != "zh" or stability not in PRESETS):
+        raise ValueError("音高稳定仅支持 R3 中文，请选择 off、light、balanced 或 strong")
     if drafts not in (1, 2, 3, 4):
         raise ValueError("候选次数应为 1 至 4")
     if drafts > 1:
@@ -125,7 +131,7 @@ def synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_l
                 torch.tensor([ph], dtype=torch.long, device=device),
                 refer=None, style_embedding=style, noise_scale=cfg["noise_scale"],
             )[0, 0].float().cpu().numpy()
-            return level_32k(raw), chosen
+            return level_32k(apply_stability(raw, stability)), chosen
 
         if drafts == 1:
             waveform, _ = generate(0)

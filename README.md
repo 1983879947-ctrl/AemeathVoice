@@ -43,6 +43,7 @@ py -3.11 scripts/verify_models.py
 ## 调用方式
 
 - [网页和命令行](docs/USAGE.md) 介绍如何导出 WAV、更换参考录音、处理长句。
+- [音高稳定](docs/STABILITY.md)可以减轻局部颤动，支持网页、命令行和 API。可先听[关闭和适中对比](examples/r3_stability.wav)。
 - [中文择优](docs/REVIEW.md) 可选装本地校对模型，为每段台词生成 2 至 4 个版本，再选出一段。可先听[单次和三选一对比](examples/r3_review.wav)。
 - [HTTP API](docs/API.md) 提供 PowerShell 与 Python 示例。访问 [健康检查](http://127.0.0.1:9880/health) 可确认模型、参考录音和计算设备。
 - [文件清单](models/MANIFEST.json) 列出三组权重、默认参考录音和 SHA-256 校验值。[常见问题](docs/TROUBLESHOOTING.md) 收录安装与发音排查方法。

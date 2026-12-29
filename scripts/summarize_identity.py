@@ -45,8 +45,12 @@ def main():
     sample = np.concatenate(cols, axis=1)
     print(f"{opt.base} -> {opt.other}, {len(fields)} texts x {len(seeds)} seeds")
     print("metric         base      other    difference   95% paired interval")
-    for metric in ("same_cam", "we_pair", "f0_mae", "f0_bias", "mel_rmse", "abs_dur",
-                   "voiced_diff", "res95", "hnr", "jitter", "shimmer", "mos", "edits"):
+    metrics = ["same_cam", "we_pair", "f0_mae", "f0_bias", "mel_rmse", "abs_dur",
+               "voiced_diff", "res95", "hnr", "jitter", "shimmer", "mos", "edits"]
+    contours = ("median_diff", "span_diff", "end_diff", "end_err", "rise_diff", "rise_err",
+                "line_corr", "line_mae", "tail_corr", "tail_mae")
+    metrics.extend(field for field in contours if field in a[keys[0]])
+    for metric in metrics:
         data = np.array([[float(g[key][metric]) for key in keys] for g in (a, b)])
         if not np.isfinite(data).all():
             raise ValueError(f"Bad value in {metric}")

@@ -24,6 +24,7 @@ python scripts/pack_listen.py
 | 从 R3 到 R3.1 | [R3、R3 较强稳音、R3.1](../examples/r31_holdout.wav) | [72 句复测](R31.md) |
 | 更换朗读模型，保留 R3.1 的声音 | [R3.1、SM、BR](../examples/bridge_trial.wav) | [跨模型重建](BRIDGE.md) |
 | 计数、尾字和粘字 | [原版、前停顿、末尾延长](../examples/reading_trial.wav) | [停顿试验](READING.md) |
+| 加入声纹训练后的音色与换气 | [R3.1、BR、BX](../examples/bridge_colour.wav) | [声纹对照](BRIDGE.md#用声纹约束降低抖动) |
 | 解码前稳音 | [R3.1、RF3、RF3b](../examples/r31_refine.wav) | [稳音网络](REFINER.md) |
 | 更换语气 | [默认、平静、轻快](../examples/r31_delivery.wav) | [语气档位](R31_DELIVERY.md) |
 | 更换整套语音模型 | [R3.1、两版 CosyVoice 3](../examples/alternative_voices.wav) | [朗读实验](ALTERNATIVE.md) |

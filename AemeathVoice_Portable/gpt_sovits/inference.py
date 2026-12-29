@@ -190,6 +190,13 @@ def change_sovits_weights(sovits_p, prompt_language=None, text_language=None):
     else:
         hps.model.version = "v2"
     version = hps.model.version
+    profile = dict_s2.get("aemeath")
+    if profile is not None:
+        model_version = dict_s2["config"]["model"]["version"]
+        if model_version not in ("v2Pro", "v2ProPlus"):
+            raise ValueError("R3 需要 v2Pro 或 v2ProPlus 声学权重")
+        # The phoneme vocabulary is v2. The acoustic network also needs the speaker layers.
+        hps.model.version = model_version
 
     if "pretrained" not in sovits_p:
         clean_names = [n for n in hps.model.keys() if "vq" in n]
@@ -205,12 +212,19 @@ def change_sovits_weights(sovits_p, prompt_language=None, text_language=None):
         n_speakers=hps.data.n_speakers if hasattr(hps.data, 'n_speakers') else 0,
         **hps.model,
     )
-    if is_half == True:
+    # Keep the R3 waveform path in FP32. GPT, BERT and HuBERT may still run in FP16.
+    if is_half and profile is None:
         vq_model = vq_model.half().to(device)
     else:
         vq_model = vq_model.to(device)
     vq_model.eval()
-    vq_model.load_state_dict(dict_s2["weight"], strict=False)
+    if profile is not None:
+        from aemeath_r3 import attach_profile
+        del vq_model.enc_q
+        vq_model.load_state_dict(dict_s2["weight"], strict=True)
+        attach_profile(vq_model, profile)
+    else:
+        vq_model.load_state_dict(dict_s2["weight"], strict=False)
 
     # if prompt_language/text_language 传入，自动切换 i18n 字典
     # 这里不需要 yield，因为我们是直接调用而非 Gradio 流式
@@ -271,10 +285,11 @@ def get_tts_wav(
     prompt_language,
     text,
     text_language,
-    top_k=20,
-    top_p=0.6,
-    temperature=0.6,
+    top_k=None,
+    top_p=None,
+    temperature=None,
     ref_free=False,
+    seed=-1,
 ):
     """GPT-SoVITS 主推理函数
 
@@ -283,6 +298,16 @@ def get_tts_wav(
     if t2s_model is None or vq_model is None:
         raise RuntimeError("模型未加载")
 
+    if hasattr(vq_model, "aemeath_profile"):
+        from aemeath_r3 import synthesize
+        if ref_free:
+            raise ValueError("R3 需要参考录音及对应文本")
+        return synthesize(sys.modules[__name__], ref_wav_path, prompt_text, prompt_language,
+                          text, text_language, top_k, top_p, temperature, seed)
+
+    top_k = 20 if top_k is None else top_k
+    top_p = 0.6 if top_p is None else top_p
+    temperature = 0.6 if temperature is None else temperature
     t_0 = ttime()
     prompt_language = dict_language[prompt_language]
     text_language = dict_language[text_language]
@@ -393,7 +418,7 @@ def get_tts_wav(
 
     # T2S 推理
     t_1 = ttime()
-    set_seed(-1)
+    set_seed(seed if seed is not None else -1)
     if i18n("中文") in text_language:
         lang = "zh"
     elif i18n("英文") in text_language:

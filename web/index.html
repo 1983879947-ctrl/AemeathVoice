@@ -147,7 +147,7 @@
   <div id="status" class="status" data-page-node-id="Wv9cJ1RWT4eXpAXCKCLZ6E">检测 API 状态中...</div>
 
   <label for="text" style="display:block;margin-bottom:8px;font-size:14px;color:#555;" data-page-node-id="g0Jru3LAEvWe6KUE0B9QqC">要合成的文本：</label>
-  <textarea id="text" placeholder="输入想要爱弥斯说的话…">一行日辉是爱弥斯最重要的人哦~</textarea>
+  <textarea id="text" maxlength="1000" placeholder="输入想要爱弥斯说的话…">一行日辉是爱弥斯最重要的人哦~</textarea>
 
   <div class="presets" data-page-node-id="9NBEnANfk6wYf2ty0asp4t">
     <span class="preset" data-text="世界由我守护，目标揭露。" data-page-node-id="xfFxjm2mCoa4sChqXqmw1s">经典台词</span>
@@ -166,19 +166,22 @@
       <option value="ja" data-page-node-id="3SBIr3zWafbKx0qasse30R">日文</option>
     </select>
     <label data-page-node-id="uQWrNisqsdHjP25agH4GSP">温度:</label>
-    <input id="temperature" type="number" min="0" max="2" step="0.1" value="0.6" style="width:70px;" data-page-node-id="ml1RJpslLSf3bq5wd8RB3b">
+    <input id="temperature" type="number" min="0" max="2" step="0.01" value="0.6" style="width:70px;" data-page-node-id="ml1RJpslLSf3bq5wd8RB3b">
     <label data-page-node-id="a9gLEa433OMlakXvoAPMA6">采样 top_p:</label>
-    <input id="top_p" type="number" min="0" max="1" step="0.05" value="0.6" style="width:70px;" data-page-node-id="oAfaRD3qEjXvJp6BMX3kVc">
+    <input id="top_p" type="number" min="0" max="1" step="0.01" value="0.6" style="width:70px;" data-page-node-id="oAfaRD3qEjXvJp6BMX3kVc">
     <label data-page-node-id="xuElqMoYMMwsTX3cnClm0z">top_k:</label>
     <input id="top_k" type="number" min="-1" step="1" value="20" style="width:60px;" data-page-node-id="AXkKPY45ubxUw1JFknXhHB">
+    <label for="seed">随机种子</label>
+    <input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="随机" style="width:128px;">
   </div>
 
-  <button id="synth" onclick="synthesize()" data-page-node-id="ctyunJQge14G1Xzo867cJn">🎵 合成语音</button>
+  <button id="synth" disabled onclick="synthesize()" data-page-node-id="ctyunJQge14G1Xzo867cJn">🎵 合成语音</button>
 
   <div id="loading" class="loading" data-page-node-id="vdcJBK0QN7BhmMQJGXCBMM">爱弥斯正在念台词…</div>
 
   <div id="player" class="player" data-page-node-id="BW67BHCCmYP83XdqgioxMu">
     <audio id="audio" controls data-page-node-id="dDcoXNyMrlJOm92CqeItrs"></audio>
+    <a id="save" download="aemeath.wav">下载 WAV</a>
     <div id="meta" class="meta" data-page-node-id="vIyDWgK7cJvXahLFHtx4Sw"></div>
   </div>
 </div>
@@ -191,15 +194,25 @@ const loadingEl = $('loading');
 const playerEl = $('player');
 const audioEl = $('audio');
 
+let activeModel = '';
+let audioURL = '';
+let busy = false;
+
 // 检查 API 健康
 async function checkHealth() {
   try {
-    const r = await fetch('/health');
+    const r = await fetch('/health', { cache: 'no-store' });
     const j = await r.json();
     if (j.status === 'ok') {
+      if (activeModel !== j.model) {
+        activeModel = j.model;
+        for (const name of ['top_k', 'top_p', 'temperature']) {
+          if (j.sampling?.[name] != null) $(name).value = j.sampling[name];
+        }
+      }
       statusEl.className = 'status ok';
       statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? ' · 半精度' : ''}`;
-      synthBtn.disabled = false;
+      synthBtn.disabled = busy;
     } else {
       throw new Error(j.message || 'API 未就绪');
     }
@@ -218,10 +231,16 @@ document.querySelectorAll('.preset').forEach(el => {
 });
 
 async function synthesize() {
+  if (busy || synthBtn.disabled) return;
+  for (const name of ['seed', 'top_k', 'top_p', 'temperature']) {
+    if (!$(name).reportValidity()) return;
+  }
   const text = $('text').value.trim();
   if (!text) return alert('请输入要合成的文本');
 
+  busy = true;
   synthBtn.disabled = true;
+  audioEl.pause();
   loadingEl.classList.add('active');
   playerEl.classList.remove('active');
 
@@ -236,6 +255,7 @@ async function synthesize() {
         top_k: parseInt($('top_k').value),
         top_p: parseFloat($('top_p').value),
         temperature: parseFloat($('temperature').value),
+        seed: $('seed').value === '' ? -1 : Number($('seed').value),
       }),
     });
 
@@ -245,18 +265,23 @@ async function synthesize() {
     }
 
     const blob = await r.blob();
-    const url = URL.createObjectURL(blob);
-    audioEl.src = url;
-    audioEl.play();
+    if (audioURL) URL.revokeObjectURL(audioURL);
+    audioURL = URL.createObjectURL(blob);
+    const seed = r.headers.get('X-Seed');
+    $('save').href = audioURL;
+    $('save').download = 'aemeath_' + (seed || Date.now()) + '.wav';
+    audioEl.src = audioURL;
+    audioEl.play().catch(() => {});
     playerEl.classList.add('active');
 
     const duration = r.headers.get('X-Duration') || '?';
     const latency = r.headers.get('X-Latency') || (Date.now() - t0) / 1000;
-    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s`;
+    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '');
   } catch (e) {
     alert('合成失败: ' + e.message);
   } finally {
     synthBtn.disabled = false;
+    busy = false;
     loadingEl.classList.remove('active');
   }
 }

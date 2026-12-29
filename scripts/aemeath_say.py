@@ -15,12 +15,20 @@ def main():
     parser.add_argument("--ref-audio", help="参考文件名或本地路径")
     parser.add_argument("--ref-text", help="参考录音的逐字文本")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--original", action="store_true", help="选择 E20")
+    voice = parser.add_mutually_exclusive_group()
+    voice.add_argument("--r2", action="store_true", help="选择旧版 R2")
+    voice.add_argument("--r3", action="store_true", help="选择 R3")
+    voice.add_argument("--original", action="store_true", help="选择 E20")
+    parser.add_argument("--seed", type=int, default=-1, help="固定随机种子，-1 表示随机")
     args = parser.parse_args()
+    if not -1 <= args.seed < 2 ** 32:
+        parser.error("--seed 需为 -1 至 4294967295 的整数")
     if not args.text.strip():
         parser.error("--text 不能为空")
     if args.original:
         os.environ["AEMEATH_VARIANT"] = "original"
+    elif args.r2 or args.r3:
+        os.environ["AEMEATH_VARIANT"] = "r2" if args.r2 else "r3"
     output = args.output or ROOT / "aemeath_outputs" / datetime.now().strftime("%Y%m%d_%H%M%S_%f.wav")
     output = output.resolve()
     ref = args.ref_audio
@@ -40,6 +48,7 @@ def main():
         prompt_language=api._i18n("中文"),
         text=args.text,
         text_language=language,
+        seed=args.seed,
     ))[-1]
     output.parent.mkdir(parents=True, exist_ok=True)
     sf.write(output, audio.astype("float32", copy=False), sr, format="WAV")

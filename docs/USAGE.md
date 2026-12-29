@@ -6,8 +6,8 @@
 
 1. 双击 `start.bat`，等待 [本地控制台](http://127.0.0.1:9880/) 打开。状态栏会显示当前模型、参考文件和设备。
 2. 输入一句中文，例如“等雨停了，我想再去看看那片开满鲜花的山坡。” 先保留默认采样参数。
-3. 点击合成，试听后保存 WAV。按 `Ctrl+C` 停止服务。
-4. 要对比旧版，先关闭服务，再双击 `start_e20.bat`，输入相同文字。
+3. 点击合成，试听后选择“下载 WAV”。随机种子留空时每次重新抽取，播放器下方会显示本次使用的种子。按 `Ctrl+C` 停止服务。
+4. 要对比版本，先关闭服务，再双击 `start_r2.bat` 或 `start_e20.bat`，输入相同文字和种子。
 
 两组配置均使用纯对白参考，服务会自动配对台词。R2 的 `story_153.wav` 对应“你就是太严肃想太多啦，才老是沉着脸。” E20 的 `basic_121029.wav` 对应“和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。”
 
@@ -16,14 +16,16 @@
 命令行会自己加载模型，无需启动浏览器或 HTTP 服务。省略 `--output` 时，文件保存在仓库的 `aemeath_outputs/` 下。
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/aemeath_say.py --text "今天想和你分享一个小秘密。" --output r2.wav
-.\.venv\Scripts\python.exe scripts/aemeath_say.py --original --text "今天想和你分享一个小秘密。" --output e20.wav
+.\.venv\Scripts\python.exe scripts/aemeath_say.py --r2 --seed 17 --text "今天想和你分享一个小秘密。" --output r2.wav
+.\.venv\Scripts\python.exe scripts/aemeath_say.py --original --seed 17 --text "今天想和你分享一个小秘密。" --output e20.wav
 ```
+
+`--seed` 可选。使用固定种子便于同机对照，设备、依赖或模型变化仍可能使结果不同。
 
 若只想比较参考录音，用 R2 权重搭配 E20 的纯对白参考。
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/aemeath_say.py --text "今天想和你分享一个小秘密。" --ref-audio basic_121029.wav --output r2_alt.wav
+.\.venv\Scripts\python.exe scripts/aemeath_say.py --r2 --seed 17 --text "今天想和你分享一个小秘密。" --ref-audio basic_121029.wav --output r2_alt.wav
 ```
 
 使用自己的录音时，准备 3 至 10 秒干净、单人、无背景音乐的中文对白，使用 `--ref-audio` 指定文件，`--ref-text` 填写录音逐字稿。参考文字与待合成文字分别填写。

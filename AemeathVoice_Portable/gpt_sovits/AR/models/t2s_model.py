@@ -831,6 +831,7 @@ class Text2SemanticDecoder(nn.Module):
         mute_emb_sim_matrix = kwargs.get("mute_emb_sim_matrix", None)
         chunk_split_thershold = kwargs.get("chunk_split_thershold", 0.3)
         check_token_num = 2
+        abort_run = kwargs.get("abort_run", 0)
 
 
         x = self.ar_text_embedding(x)
@@ -905,6 +906,12 @@ class Text2SemanticDecoder(nn.Module):
             )[0]
 
             y = torch.concat([y, samples], dim=1)
+            if abort_run and idx + 1 >= abort_run and (idx + 1) % 4 == 0:
+                # Only inspect newly generated codes, never the speaker prompt.
+                if torch.all(y[0, -abort_run:] == y[0, -1]):
+                    from aemeath_quality import InvalidPrediction
+                    raise InvalidPrediction("single-code loop")
+
 
             if early_stop_num != -1 and (y.shape[1] - prefix_len) > early_stop_num:
                 print("use early stop num:", early_stop_num)

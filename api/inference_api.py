@@ -16,6 +16,7 @@ import json
 import shutil
 import argparse
 import logging
+import secrets
 import traceback
 from pathlib import Path
 from typing import Optional
@@ -109,21 +110,13 @@ os.environ["version"] = os.environ.get("version", "v2")
 os.environ["bert_path"] = str(PRETRAINED_DIR / "chinese-roberta-wwm-ext-large")
 os.environ["cnhubert_base_path"] = str(PRETRAINED_DIR / "chinese-hubert-base")
 
-# 默认模型路径（v2）
-GPT_MODEL = MODELS_DIR / "s1" / "aemeath-e20.ckpt"
-SOVITS_MODEL = MODELS_DIR / "s2" / "aemeath_e20.pth"
-REF_AUDIO = MODELS_DIR / "reference" / "basic_121029.wav"
+from aemeath_profiles import r3_info, select_profile
 
-# Source releases use models/r2. Older portable builds may have a local copy.
-R2_DIR = MODELS_DIR / "r2"
-if not (R2_DIR / "manifest.json").is_file():
-    R2_DIR = MODELS_DIR / "local_r2"
-MODEL_NAME = "aemeath-e20"
-if os.environ.get("AEMEATH_VARIANT", "auto") != "original" and (R2_DIR / "manifest.json").is_file():
-    GPT_MODEL = R2_DIR / "aemeathR2-e4.ckpt"
-    SOVITS_MODEL = R2_DIR / "aemeathR2_e8_s368.pth"
-    REF_AUDIO = MODELS_DIR / "reference" / "story_153.wav"
-    MODEL_NAME = "aemeath-r2-s1e4-s2e8"
+PROFILE = select_profile(MODELS_DIR, os.environ.get("AEMEATH_VARIANT", "auto"))
+GPT_MODEL = PROFILE.gpt
+SOVITS_MODEL = PROFILE.sovits
+REF_AUDIO = PROFILE.reference
+MODEL_NAME = PROFILE.name
 
 if GPT_MODEL.exists():
     os.environ["gpt_path"] = str(GPT_MODEL)
@@ -147,7 +140,7 @@ from pydantic import BaseModel, Field
 app = FastAPI(
     title="Aemeath Voice API",
     description="爱弥斯语音克隆模型 HTTP 服务",
-    version="1.1.0",
+    version="1.2.0",
 )
 
 # 全局模型
@@ -228,11 +221,10 @@ class TTSRequest(BaseModel):
     ref_audio_path: Optional[str] = Field(None, description="参考音频路径（可选）")
     prompt_text: Optional[str] = Field(None, description="参考音频对应文本（可选）")
     prompt_language: str = Field("zh", description="参考音频语言")
-    # 默认值对齐 webui.get_tts_wav：top_k=20, top_p=0.6, temperature=0.6
-    # 用更确定的采样，接近训练分布，听感更稳定
-    top_k: int = Field(20, ge=-1, description="Top-K 采样（-1 禁用）")
-    top_p: float = Field(0.6, ge=0, le=1, description="Nucleus 采样阈值")
-    temperature: float = Field(0.6, ge=0, le=2, description="采样温度")
+    seed: int = Field(-1, ge=-1, le=4294967295, description="随机种子，-1 表示随机")
+    top_k: int = Field(PROFILE.top_k, ge=-1, description="Top-K 采样（-1 禁用）")
+    top_p: float = Field(PROFILE.top_p, ge=0, le=1, description="Nucleus 采样阈值")
+    temperature: float = Field(PROFILE.temperature, ge=0, le=2, description="采样温度")
 
 
 # ============== 端点 ==============
@@ -260,7 +252,9 @@ async def health():
         "model": MODEL_NAME,
         "reference": REF_AUDIO.name,
         "is_half": _is_half,
-        "version": "v2",
+        "version": PROFILE.version,
+        "variant": PROFILE.variant,
+        "sampling": PROFILE.sampling,
         "device": _device,
     }
 
@@ -290,6 +284,10 @@ def resolve_reference(ref_audio_path=None, prompt_text=None):
         "basic_121029.wav": "和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。",
         "basic_121068.wav": "世界由我守护。目标揭露",
     }
+    if Path(ref_audio).name not in known_prompts:
+        r3 = r3_info(MODELS_DIR)
+        if r3:
+            known_prompts[r3["reference"]] = r3["transcript"]
     prompt_text = prompt_text or known_prompts.get(Path(ref_audio).name)
     if not prompt_text:
         raise HTTPException(422, "使用自定义参考音频时请提供对应的 prompt_text")
@@ -305,12 +303,16 @@ async def tts(req: TTSRequest):
 
     ref_audio, prompt_text = resolve_reference(req.ref_audio_path, req.prompt_text)
 
+    if not any(ch.isalnum() for ch in req.text):
+        raise HTTPException(422, "请输入要朗读的文字")
+
     lang_map = {"zh": "中文", "en": "英文", "ja": "日文"}
     text_lang = _i18n(lang_map.get(req.text_language, "中文"))
     prompt_lang = _i18n(lang_map.get(req.prompt_language, "中文"))
 
     try:
         t0 = time.time()
+        seed = req.seed if req.seed >= 0 else secrets.randbelow(2 ** 32)
         result = list(_tts_model(
             ref_wav_path=ref_audio,
             prompt_text=prompt_text,
@@ -320,6 +322,7 @@ async def tts(req: TTSRequest):
             top_k=req.top_k,
             top_p=req.top_p,
             temperature=req.temperature,
+            seed=seed,
         ))
         if not result:
             raise HTTPException(500, "合成失败：返回结果为空")
@@ -343,12 +346,15 @@ async def tts(req: TTSRequest):
             media_type="audio/wav",
             headers={
                 "X-Duration": f"{duration:.2f}",
+                "X-Seed": str(seed),
                 "X-Latency": f"{latency:.2f}",
                 "Content-Disposition": f'attachment; filename="aemeath_{int(time.time())}.wav"',
             },
         )
     except HTTPException:
         raise
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(500, f"合成失败: {e}")

@@ -997,7 +997,7 @@ class SynthesizerTrn(nn.Module):
 
 
     @torch.no_grad()
-    def decode(self, codes, text, refer, noise_scale=0.5, speed=1, sv_emb=None):
+    def decode(self, codes, text, refer, noise_scale=0.5, speed=1, sv_emb=None, style_embedding=None):
         def get_ge(refer, sv_emb):
             ge = None
             if refer is not None:
@@ -1013,7 +1013,9 @@ class SynthesizerTrn(nn.Module):
                     ge = self.prelu(ge)
             return ge
 
-        if type(refer) == list:
+        if style_embedding is not None:
+            ge = style_embedding
+        elif type(refer) == list:
             ges = []
             for idx, _refer in enumerate(refer):
                 ge = get_ge(_refer, sv_emb[idx] if self.is_v2pro else None)

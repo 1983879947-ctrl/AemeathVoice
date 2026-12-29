@@ -39,4 +39,4 @@ python scripts/summarize_paired.py docs/bigvgan.csv --reference r31
 python scripts/summarize_paired.py docs/bigvgan.csv --reference SG2
 ```
 
-[其他声码器和频段实验](RESYNTHESIS.md) · [稳音网络训练](REFINER.md)
+[直接训练 32 kHz 波形解码器](DECODER.md) · [其他声码器和频段实验](RESYNTHESIS.md) · [稳音网络训练](REFINER.md)

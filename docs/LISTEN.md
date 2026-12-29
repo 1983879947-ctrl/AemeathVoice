@@ -22,6 +22,7 @@ python scripts/pack_listen.py
 | 对照内容 | 可单独下载的 WAV | 实验记录 |
 | --- | --- | --- |
 | 从 R3 到 R3.1 | [R3、R3 较强稳音、R3.1](../examples/r31_holdout.wav) | [72 句复测](R31.md) |
+| 声码器与稳音 | [R3.1、V0、VR](../examples/vocoder24.wav) | [BigVGAN 重建](VOCODER.md) |
 | 更换朗读模型，保留 R3.1 的声音 | [R3.1、SM、BR](../examples/bridge_trial.wav) | [跨模型重建](BRIDGE.md) |
 | 计数、尾字和粘字 | [原版、前停顿、末尾延长](../examples/reading_trial.wav) | [停顿试验](READING.md) |
 | 加入声纹训练后的音色与换气 | [R3.1、BR、BX](../examples/bridge_colour.wav) | [声纹对照](BRIDGE.md#用声纹约束降低抖动) |

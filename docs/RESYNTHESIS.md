@@ -79,4 +79,4 @@ python scripts/summarize_paired.py docs/r31-bands.csv --reference r31
 python scripts/summarize_paired.py docs/r31-spectral.csv --reference r31
 ```
 
-[转写中的数字换算规则和修订记录](ASR_NUMBERS.md)
+[BigVGAN 与稳音组合的试听和 440 条测量](VOCODER.md) · [转写中的数字换算规则和修订记录](ASR_NUMBERS.md)

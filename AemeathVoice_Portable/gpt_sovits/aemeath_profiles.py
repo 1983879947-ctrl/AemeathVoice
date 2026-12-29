@@ -20,6 +20,10 @@ class VoiceProfile:
     stability: str = "off"
     deliveries: dict = field(default_factory=dict, compare=False, repr=False)
 
+    refiner: Path | None = None
+    refiner_sha256: str = ""
+    correction: dict = field(default_factory=dict, compare=False, repr=False)
+
     def delivery(self, key, language, custom=False):
         if key == "default":
             return None
@@ -31,7 +35,7 @@ class VoiceProfile:
 
     @property
     def r3_family(self):
-        return self.variant in ("r3", "r31")
+        return self.variant in ("r3", "r31", "r32")
 
     @property
     def sampling(self):
@@ -39,7 +43,7 @@ class VoiceProfile:
 
 
 def r3_info(models, variant="r3"):
-    if variant not in ("r3", "r31"):
+    if variant not in ("r3", "r31", "r32"):
         raise ValueError("无效的 R3 系列配置")
     manifest = models / variant / "manifest.json"
     if not manifest.is_file():
@@ -52,6 +56,14 @@ def r3_info(models, variant="r3"):
             raise ValueError(f"{variant} 清单的 {key} 应为文件名")
     if data.get("gpt_source", variant) not in (variant, "r3"):
         raise ValueError("无效的 GPT 来源")
+    if variant == "r32":
+        if (data.get("sovits_source") != "r31" or data.get("prosody_source") != "r31"
+                or data.get("gpt_source") != "r3" or data.get("refiner") != "refiner.safetensors"):
+            raise ValueError("R3.2 共用模型配置无效")
+        sha = data.get("sha256", {}).get(data["refiner"])
+        if (not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{64}", sha)
+                or not isinstance(data.get("correction"), dict)):
+            raise ValueError("稳音模型清单不完整")
     if data.get("stability", "off") not in ("off", "light", "balanced", "strong"):
         raise ValueError("无效的音高稳定档位")
     return data
@@ -85,11 +97,17 @@ def _deliveries(folder, checksum):
 def _r3_profile(models, variant):
     data = r3_info(models, variant)
     if data:
+        shared = models / ("r31" if variant == "r32" else variant)
+        extra = {}
+        if variant == "r32":
+            extra = dict(refiner=models / variant / data["refiner"],
+                         refiner_sha256=data["sha256"][data["refiner"]],
+                         correction=data["correction"])
         return VoiceProfile(
             data["model"], variant, models / data.get("gpt_source", variant) / data["gpt"],
-            models / variant / data["sovits"], models / "reference" / data["reference"],
+            shared / data["sovits"], models / "reference" / data["reference"],
             data["version"], stability=data.get("stability", "off"),
-            deliveries=_deliveries(models / variant, data.get("prosody_sha256")),
+            deliveries=_deliveries(shared, data.get("prosody_sha256")), **extra,
             **data["sampling"]
         )
 
@@ -97,14 +115,14 @@ def _r3_profile(models, variant):
 def _available(profile):
     return profile is not None and all(
         path.is_file() and path.stat().st_size > 1024
-        for path in (profile.gpt, profile.sovits, profile.reference)
+        for path in (profile.gpt, profile.sovits, profile.reference, profile.refiner) if path is not None
     )
 
 
 def select_profile(models, variant="auto"):
-    if variant not in ("auto", "original", "r2", "r3", "r31"):
-        raise ValueError("AEMEATH_VARIANT 应为 auto、r31、r3、r2 或 original")
-    if variant in ("auto", "r31", "r3"):
+    if variant not in ("auto", "original", "r2", "r3", "r31", "r32"):
+        raise ValueError("AEMEATH_VARIANT 应为 auto、r32、r31、r3、r2 或 original")
+    if variant in ("auto", "r32", "r31", "r3"):
         if variant == "auto":
             latest = _r3_profile(models, "r31")
             if _available(latest):

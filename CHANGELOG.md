@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+### 新增
+
+- [R3.2 试用版](docs/R32.md)增加 SG2 自适应稳音网络，网页、命令行和 API 均支持。保留 R3.1 默认启动方式。
+- 可选 BigVGAN 波形重建，提供校验安装脚本和[同句对比](docs/VOCODER.md)。
+
 ### 计划中
 - 添加 LoRA 训练脚本
 - 支持流式 HTTP API（WebSocket）

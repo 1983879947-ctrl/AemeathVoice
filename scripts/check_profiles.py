@@ -125,5 +125,24 @@ class VoiceTest(unittest.TestCase):
             self.assertEqual(select_profile(self.models, "original").variant, "original")
 
 
+    def test_adaptive(self):
+        digest = hashlib.sha256(b"test").hexdigest()
+        info = dict(self.info, gpt_source="r3", sovits_source="r31", prosody_source="r31",
+                    refiner="refiner.safetensors", sha256={"refiner.safetensors":digest},
+                    correction={"version":1}, stability="strong")
+        self.write("r32", info)
+        profile = select_profile(self.models, "r32")
+        self.assertTrue(profile.r3_family)
+        self.assertEqual(profile.gpt.parent.name, "r3")
+        self.assertEqual(profile.sovits.parent.name, "r31")
+        self.assertEqual(profile.refiner.parent.name, "r32")
+        self.assertEqual(profile.refiner_sha256, digest)
+        for invalid in ({"refiner":"../weights.safetensors"}, {"sovits_source":"../r3"},
+                        {"prosody_source":"test"}, {"sha256":{}}, {"correction":None}):
+            self.write("r32", {**info, **invalid})
+            with self.assertRaises(ValueError):
+                select_profile(self.models,"r32")
+
+
 if __name__ == "__main__":
     unittest.main()

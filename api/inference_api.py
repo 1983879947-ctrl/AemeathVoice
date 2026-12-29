@@ -199,6 +199,13 @@ def init_model():
         # 把 gpt_sovits/ 加入路径（inference.py 在 gpt_sovits/ 下）
         sys.path.insert(0, str(GPT_SOVITS_DIR))
         from inference import get_tts_wav
+        if PROFILE.refiner is not None:
+            from inference import vq_model
+            from aemeath_refiner import load_correction
+            vq_model.aemeath_correction = load_correction(
+                PROFILE.refiner, PROFILE.refiner_sha256, PROFILE.correction,
+                next(vq_model.parameters()).device
+            )
         from tools.i18n.i18n import I18nAuto
         _tts_model = get_tts_wav
         _i18n = I18nAuto()
@@ -223,6 +230,9 @@ class TTSRequest(BaseModel):
     prompt_language: str = Field("zh", description="参考音频语言")
     stability: Optional[Literal["off", "light", "balanced", "strong"]] = Field(
         None, description="R3 系列中文音高稳定，省略时沿用模型默认设置"
+    )
+    vocoder: Literal["original", "bigvgan"] = Field(
+        "original", description="原始波形或本机 BigVGAN 重建，仅限 R3 系列中文"
     )
     delivery: str = Field("default", max_length=24, description="中文语气，选项见 /health 的 deliveries")
     drafts: int = Field(1, ge=1, le=4, description="每段候选数，2 至 4 需已安装校对模型的 R3 系列中文服务")
@@ -252,6 +262,8 @@ async def root():
 
 @app.get("/health")
 async def health():
+    from aemeath_vocoder import available as has_vocoder
+    vocoder = PROFILE.r3_family and has_vocoder(PRETRAINED_DIR)
     review = False
     if PROFILE.r3_family:
         from aemeath_review import available
@@ -267,6 +279,9 @@ async def health():
         "is_half": _is_half,
         "version": PROFILE.version,
         "variant": PROFILE.variant,
+        "acoustic_correction": PROFILE.refiner is not None,
+        "bigvgan": vocoder,
+        "web_vocoder": "bigvgan" if vocoder and os.environ.get("AEMEATH_WEB_VOCODER") == "bigvgan" else "original",
         "sampling": PROFILE.sampling,
         "review": review,
         "stability": PROFILE.stability,
@@ -303,7 +318,7 @@ def resolve_reference(ref_audio_path=None, prompt_text=None):
         "basic_121068.wav": "世界由我守护。目标揭露",
     }
     if Path(ref_audio).name not in known_prompts:
-        for key in (("r31", "r3") if PROFILE.variant == "r31" else ("r3",)):
+        for key in (("r31", "r3") if PROFILE.variant in ("r31", "r32") else ("r3",)):
             info = r3_info(MODELS_DIR, key)
             if info:
                 known_prompts.setdefault(info["reference"], info["transcript"])
@@ -340,6 +355,12 @@ async def tts(req: TTSRequest):
             req.delivery, req.text_language,
             bool(req.ref_audio_path or req.prompt_text or req.prompt_language != "zh")
         )
+        if req.vocoder == "bigvgan":
+            from aemeath_vocoder import available as has_vocoder, rebuild
+            if not PROFILE.r3_family or req.text_language != "zh":
+                raise HTTPException(422, "BigVGAN 目前只支持 R3 系列中文")
+            if not has_vocoder(PRETRAINED_DIR):
+                raise HTTPException(422, "请先运行 scripts/prepare_vocoder.py --download 安装声码器")
         stability = req.stability
         if stability is None:
             stability = PROFILE.stability if req.text_language == "zh" else "off"
@@ -365,6 +386,8 @@ async def tts(req: TTSRequest):
             raise HTTPException(500, "合成失败：返回结果为空")
 
         sr, audio = result[-1]
+        if req.vocoder == "bigvgan":
+            audio = rebuild(audio, sr, PRETRAINED_DIR, _device)
         import soundfile as sf
         import numpy as np
         # soundfile 不支持 float16，转 float32
@@ -386,6 +409,8 @@ async def tts(req: TTSRequest):
                 "X-Seed": str(seed),
                 "X-Drafts": str(req.drafts),
                 "X-Stability": stability,
+                "X-Vocoder": req.vocoder,
+                "X-Acoustic-Correction": "1" if PROFILE.refiner is not None and stability != "off" else "0",
                 "X-Delivery": "default" if delivery_status.get("fallback") else req.delivery,
                 "X-Delivery-Fallback": "1" if delivery_status.get("fallback") else "0",
                 **({

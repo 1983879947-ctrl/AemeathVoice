@@ -997,7 +997,7 @@ class SynthesizerTrn(nn.Module):
 
 
     @torch.no_grad()
-    def decode(self, codes, text, refer, noise_scale=0.5, speed=1, sv_emb=None, style_embedding=None):
+    def decode(self, codes, text, refer, noise_scale=0.5, speed=1, sv_emb=None, style_embedding=None, correction=None):
         def get_ge(refer, sv_emb):
             ge = None
             if refer is not None:
@@ -1042,6 +1042,8 @@ class SynthesizerTrn(nn.Module):
 
         z = self.flow(z_p, y_mask, g=ge, reverse=True)
 
+        if correction is not None:
+            return correction.render(self.dec, z * y_mask, ge)
         o = self.dec((z * y_mask)[:, :, :], g=ge)
         return o
 

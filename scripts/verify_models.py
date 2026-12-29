@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description="核对角色权重和默认参考录音的 SHA-256")
-    parser.add_argument("--profile", choices=["r31", "r3", "r2", "original", "all"], default="all")
+    parser.add_argument("--profile", choices=["r32", "r31", "r3", "r2", "original", "all"], default="all")
     profile = parser.parse_args().profile
     manifest = json.loads((ROOT / "models/MANIFEST.json").read_text(encoding="utf-8"))
     files = {item["path"]: item for item in manifest["files"]}
@@ -37,20 +37,22 @@ def main():
                 errors.append(f"SHA-256 不符 {path}")
             else:
                 print(f"OK  {path}")
-    if profile in ("all", "r31") and "r31" in manifest["profiles"]:
-        folder = ROOT / "models/r31"
+    for name in ("r31", "r32"):
+        if profile not in ("all", name) or name not in manifest["profiles"]:
+            continue
+        folder = ROOT / "models" / name
         local = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-        for role, path in manifest["profiles"]["r31"].items():
+        for role, path in manifest["profiles"][name].items():
             filename = Path(path).name
             if local.get(role) != filename or local.get("sha256", {}).get(filename) != files[path]["sha256"]:
                 errors.append(f"两个清单的 {role} 不一致")
         if local.get("prosody_sha256"):
-            data = folder / "prosody.json"
+            data = ROOT / "models/r31/prosody.json"
             if (not data.is_file() or hashlib.sha256(data.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
                     != local["prosody_sha256"]):
                 errors.append("语气预设文件缺失或内容不符")
             else:
-                print("OK  models/r31/prosody.json (normalized LF)")
+                print(f"OK  {name} -> models/r31/prosody.json (normalized LF)")
     if errors:
         raise SystemExit("\n".join(errors + ["请确认已执行 git lfs pull，并检查本地文件是否改动。"]))
 

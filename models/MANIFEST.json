@@ -81,6 +81,13 @@
       "transcript": "和坏人讲不通道理的时候，就得火力压制嘛。所以，最近我在研究新的光炮射击阵列。",
       "sample_rate": 22050,
       "duration_seconds": 8.4749
+    },
+    {
+      "path": "models/r32/refiner.safetensors",
+      "type": "refiner",
+      "size_bytes": 678216,
+      "sha256": "514abb38502dafd9ad015c69c7faa8f8a578fb7b5794cd7de2fea265e2b7fe15",
+      "recipe": "SG2"
     }
   ],
   "training": {
@@ -149,6 +156,12 @@
       "gpt": "models/s1/aemeath-e20.ckpt",
       "sovits": "models/s2/aemeath_e20.pth",
       "reference": "models/reference/basic_121029.wav"
+    },
+    "r32": {
+      "gpt": "models/r3/aemeathR3-e6.ckpt",
+      "sovits": "models/r31/aemeathR31Pro.pth",
+      "reference": "models/reference/story_301.wav",
+      "refiner": "models/r32/refiner.safetensors"
     }
   },
   "training_r2": {

@@ -183,6 +183,15 @@
     <small>改变停顿和语调。语气越活泼，越需要复听字音。</small>
   </div>
 
+  <div id="vocoderBox" class="row" style="display:none">
+    <label for="vocoder">波形重建</label>
+    <select id="vocoder">
+      <option value="original">原始波形</option>
+      <option value="bigvgan">BigVGAN</option>
+    </select>
+    <small>用 24 kHz 声码器重新生成音频，试听高频和尾音。首次加载需要额外时间。</small>
+  </div>
+
   <div id="stabilityBox" class="row" style="display:none">
     <label for="stability">音高稳定</label>
     <select id="stability">
@@ -227,6 +236,7 @@ const audioEl = $('audio');
 let activeModel = '';
 let reviewEnabled = false;
 let stabilityEnabled = false;
+let vocoderEnabled = false;
 let deliveries = {};
 
 function updateDeliveries(options) {
@@ -242,6 +252,9 @@ function refreshDrafts() {
   const show = reviewEnabled && $('lang').value === 'zh';
   $('reviewBox').style.display = show ? 'flex' : 'none';
   $('drafts').disabled = !show;
+  const showVocoder = vocoderEnabled && $('lang').value === 'zh';
+  $('vocoderBox').style.display = showVocoder ? 'flex' : 'none';
+  $('vocoder').disabled = !showVocoder;
   const allowStability = stabilityEnabled && $('lang').value === 'zh';
   $('stabilityBox').style.display = allowStability ? 'flex' : 'none';
   $('stability').disabled = !allowStability;
@@ -259,9 +272,11 @@ async function checkHealth() {
     const r = await fetch('/health', { cache: 'no-store' });
     const j = await r.json();
     if (j.status === 'ok') {
-      if (activeModel !== j.model || reviewEnabled !== !!j.review || stabilityEnabled !== !!j.web_stability) {
+      if (activeModel !== j.model || reviewEnabled !== !!j.review || stabilityEnabled !== !!j.web_stability || vocoderEnabled !== !!j.bigvgan) {
         updateDeliveries(j.deliveries);
         stabilityEnabled = !!j.web_stability;
+        vocoderEnabled = !!j.bigvgan;
+        $('vocoder').value = j.web_vocoder || 'original';
         $('stability').value = j.web_stability || 'off';
         reviewEnabled = !!j.review;
         $('drafts').value = String(j.web_drafts || 1);
@@ -272,7 +287,7 @@ async function checkHealth() {
         }
       }
       statusEl.className = 'status ok';
-      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? (['r3', 'r31'].includes(j.variant) ? ' · 混合精度' : ' · 半精度') : ''}`;
+      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? (['r3', 'r31', 'r32'].includes(j.variant) ? ' · 混合精度' : ' · 半精度') : ''}`;
       synthBtn.disabled = busy;
     } else {
       throw new Error(j.message || 'API 未就绪');
@@ -313,6 +328,7 @@ async function synthesize() {
       body: JSON.stringify({
         text: text,
         text_language: $('lang').value,
+        vocoder: $('vocoder').disabled ? 'original' : $('vocoder').value,
         stability: $('stability').disabled ? 'off' : $('stability').value,
         delivery: $('delivery').disabled ? 'default' : $('delivery').value,
         drafts: $('drafts').disabled ? 1 : Number($('drafts').value),
@@ -344,9 +360,11 @@ async function synthesize() {
     const delivery = r.headers.get('X-Delivery-Fallback') === '1'
         ? '默认（预设未通过检查，已自动重试）' : deliveries[r.headers.get('X-Delivery')];
     const stable = {light: '轻微', balanced: '适中', strong: '较强'}[r.headers.get('X-Stability')];
+    const rebuilt = r.headers.get('X-Vocoder') === 'bigvgan' ? ' · BigVGAN' : '';
+    const adjusted = r.headers.get('X-Acoustic-Correction') === '1' ? ' · 自适应稳音' : '';
     const doubts = Number(r.headers.get('X-Readback-Edits') || 0);
     const check = choice ? (' · 已择优' + (doubts ? ' · 识别有 ' + doubts + ' 处音节差异，请复听' : '')) : '';
-    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '') + (delivery ? ' · 语气 ' + delivery : '') + (stable ? ' · 音高稳定 ' + stable : '') + check;
+    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '') + (delivery ? ' · 语气 ' + delivery : '') + (stable ? ' · 音高稳定 ' + stable : '') + adjusted + rebuilt + check;
   } catch (e) {
     alert('合成失败: ' + e.message);
   } finally {

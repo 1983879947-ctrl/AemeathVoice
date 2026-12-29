@@ -134,6 +134,7 @@ def _synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_
             raise ValueError("择优模式目前只支持中文")
         from aemeath_review import choose, reviewer
         examine = reviewer().measure
+    correction = getattr(net, "aemeath_correction", None) if language == "zh" and stability != "off" else None
     chunks = split_mandarin(text) if language == "zh" else [text.strip()]
     ref_ph, ref_bert, prompt, style = _reference(
         runtime, ref_wav_path, prompt_text, runtime.dict_language[prompt_language], delivery
@@ -167,6 +168,7 @@ def _synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_
                 torch.tensor([[codes]], dtype=torch.long, device=device),
                 torch.tensor([ph], dtype=torch.long, device=device),
                 refer=None, style_embedding=style, noise_scale=cfg["noise_scale"],
+                **({"correction": correction} if correction is not None else {}),
             )[0, 0].float().cpu().numpy()
             return level_32k(apply_stability(raw, stability)), chosen
 

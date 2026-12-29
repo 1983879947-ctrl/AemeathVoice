@@ -17,11 +17,14 @@ def main():
     parser.add_argument("--output", type=Path)
     voice = parser.add_mutually_exclusive_group()
     voice.add_argument("--r2", action="store_true", help="选择旧版 R2")
+    voice.add_argument("--r32", action="store_true", help="选择 R3.2，中文语音使用自适应稳音网络")
     voice.add_argument("--r31", action="store_true", help="选择 R3.1")
     voice.add_argument("--r3", action="store_true", help="选择 R3")
     voice.add_argument("--original", action="store_true", help="选择 E20")
     parser.add_argument("--seed", type=int, default=-1, help="固定随机种子，-1 表示随机")
     parser.add_argument("--delivery", default="default", help="中文语气预设，默认使用模型原有语气")
+    parser.add_argument("--vocoder", default="original", choices=["original", "bigvgan"],
+                        help="使用原始波形，或用本机 BigVGAN 重新生成波形")
     parser.add_argument("--stability", choices=["off", "light", "balanced", "strong"],
                         help="R3 系列中文音高稳定，可关闭或选择轻微、适中、较强")
     parser.add_argument("--drafts", type=int, choices=(1, 2, 3, 4), default=1,
@@ -33,6 +36,8 @@ def main():
         parser.error("--text 不能为空")
     if args.original:
         os.environ["AEMEATH_VARIANT"] = "original"
+    elif args.r32:
+        os.environ["AEMEATH_VARIANT"] = "r32"
     elif args.r31:
         os.environ["AEMEATH_VARIANT"] = "r31"
     elif args.r2 or args.r3:
@@ -56,6 +61,12 @@ def main():
         delivery = api.PROFILE.delivery(args.delivery, args.lang, bool(ref or args.ref_text))
     except ValueError as exc:
         parser.error(str(exc))
+    if args.vocoder == "bigvgan":
+        from aemeath_vocoder import available, rebuild
+        if args.lang != "zh" or not api.PROFILE.r3_family:
+            parser.error("BigVGAN 目前只支持 R3 系列中文")
+        if not available(api.PRETRAINED_DIR):
+            parser.error("请先运行 scripts/prepare_vocoder.py --download 安装声码器")
     audit = []
     delivery_status = {}
     api.init_model()
@@ -73,6 +84,8 @@ def main():
         delivery_status=delivery_status,
         audit=audit,
     ))[-1]
+    if args.vocoder == "bigvgan":
+        audio = rebuild(audio, sr, api.PRETRAINED_DIR, api._device)
     output.parent.mkdir(parents=True, exist_ok=True)
     sf.write(output, audio.astype("float32", copy=False), sr, format="WAV")
     if delivery_status.get("fallback"):

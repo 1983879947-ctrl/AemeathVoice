@@ -18,6 +18,12 @@
 
 想直接听错读和漏字，可下载[计数与弱读对照](examples/reading_trial.wav)。6.23 秒起对比“一”和“七”，24.16 秒起听“落下了”。[停顿实验](docs/READING.md)、[跨模型重建](docs/BRIDGE.md)和[新增稳音训练](docs/REFINER.md)保留了逐句数据。
 
+## 试用 R3.2
+
+双击 **`start_r32.bat`**，输入中文，先用默认的较强稳音。R3.2 增加一个训练过的自适应稳音网络，另可在网页选择 BigVGAN 重建波形。两者可分别开关。要比较颤音，固定种子听同一句的句尾。要比较电音，留意元音的硬边和气声是否自然。
+
+[如何使用与复测结果](docs/R32.md) · [听同一句三个版本](examples/r32_compare.wav) · [本地试听页](docs/LISTEN.md) · [训练中的 32 kHz 解码器](docs/DECODER.md)
+
 ## R3.1 的变化
 
 沿用 R3 第 6 轮语义模型和参考音。声学训练选用 181 段真实对白，配合训练文本的合成语义序列，重新组合声学参数和音色条件。中文默认启用较强稳音，可以独立切换语气和稳音档位。
@@ -28,6 +34,7 @@
 
 | 配置 | 语义模型 S1 | 声学模型 S2 | 默认参考录音 |
 | --- | --- | --- | --- |
+| **R3.2，试用** | [共用 R3 第 6 轮](models/r3/aemeathR3-e6.ckpt) | [共用 MX3](models/r31/aemeathR31Pro.pth) ＋ [SG2](models/r32/refiner.safetensors) | [story_301.wav](models/reference/story_301.wav) |
 | **R3.1，默认** | [共用 R3 第 6 轮](models/r3/aemeathR3-e6.ckpt) | [v2Pro MX3](models/r31/aemeathR31Pro.pth) | [story_301.wav](models/reference/story_301.wav) |
 | R3 | [第 6 轮](models/r3/aemeathR3-e6.ckpt) | [v2Pro 第 12 轮](models/r3/aemeathR3Pro_e12_s480.pth) | [story_301.wav](models/reference/story_301.wav) |
 | R2 | [第 4 轮](models/r2/aemeathR2-e4.ckpt) | [第 8 轮](models/r2/aemeathR2_e8_s368.pth) | [story_153.wav](models/reference/story_153.wav) |

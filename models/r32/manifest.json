@@ -1,0 +1,81 @@
+{
+  "model": "aemeath-r32-mx3-sg2",
+  "version": "v2Pro",
+  "gpt": "aemeathR3-e6.ckpt",
+  "sovits": "aemeathR31Pro.pth",
+  "reference": "story_301.wav",
+  "transcript": "阿列夫一…要解决它的问题，不会太容易。",
+  "sampling": {
+    "top_k": 20,
+    "top_p": 0.74,
+    "temperature": 0.74
+  },
+  "noise_scale": 0.28,
+  "repetition_penalty": 1.18,
+  "acoustic_references": 5,
+  "training": {
+    "profile": "r32",
+    "validation_clips": 28,
+    "validation_seconds": 127.617,
+    "semantic": {
+      "base": "GPT-SoVITS v2",
+      "train_clips": 236,
+      "train_seconds": 1216.062,
+      "batch": 4,
+      "accumulate": 4,
+      "epochs": 12,
+      "selected_epoch": 6,
+      "selected_step": 90,
+      "lr": 0.0011,
+      "right_padding": true
+    },
+    "acoustic": {
+      "base": "GPT-SoVITS v2Pro",
+      "recipe": "MX3",
+      "blend": {
+        "H8": 0.25,
+        "D6": 0.75
+      },
+      "style_blend": {
+        "S6": 0.75,
+        "M05": 0.25
+      },
+      "supervised_clips": 181,
+      "synthetic_training_clips": 316,
+      "synthetic_internal_checks": 18,
+      "decoder_frozen": true,
+      "partial_updates": [
+        "H8",
+        "D6"
+      ],
+      "additional_condition": "S6",
+      "recipe_document": "docs/R3_TUNING.md"
+    },
+    "refinement": {
+      "recipe": "sg2",
+      "step": 1680,
+      "hidden": 112,
+      "frames_per_second": 50,
+      "synthetic_train": 316,
+      "synthetic_internal_checks": 18
+    }
+  },
+  "sha256": {
+    "aemeathR3-e6.ckpt": "2518ee883d1e36f4bbfb6ae84b8fd1907cd140674f912359facdba3cd76ffe0f",
+    "story_301.wav": "16969a30fb42d2736b2126d9b575a116a30ac014d6694d70d1ab8b97a35a5017",
+    "aemeathR31Pro.pth": "74ab8bc755ad458d19817e936590c0f27baec432aabd70d59bbfe9842b0a9a82",
+    "refiner.safetensors": "514abb38502dafd9ad015c69c7faa8f8a578fb7b5794cd7de2fea265e2b7fe15"
+  },
+  "gpt_source": "r3",
+  "stability": "strong",
+  "prosody_sha256": "8d9e603ef977f29830c6255c886067817a1fc535436a3e0c7b5f88f837b52f28",
+  "sovits_source": "r31",
+  "prosody_source": "r31",
+  "refiner": "refiner.safetensors",
+  "correction": {
+    "version": 1,
+    "base": 0.14,
+    "amount": 1.58,
+    "mode": "strained"
+  }
+}

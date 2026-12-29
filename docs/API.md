@@ -1,6 +1,6 @@
 # HTTP API
 
-[安装](INSTALLATION.md)完成后，在仓库根目录运行 `.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py`。默认仅监听 `127.0.0.1:9880`。完整安装后默认加载 R3.1。可加 `--r31` 明确指定 R3.1，`--r3` 明确指定 R3，`--r2` 选择 R2 或 `--original` 选择 E20，或加 `--port 9881` 修改端口。服务没有鉴权，建议仅在本机使用。
+[安装](INSTALLATION.md)完成后，在仓库根目录运行 `.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py`。默认仅监听 `127.0.0.1:9880`。完整安装后默认加载 R3.1。可加 `--r32` 试用 [R3.2](R32.md)，`--r31` 明确指定 R3.1，`--r3` 明确指定 R3，`--r2` 选择 R2 或 `--original` 选择 E20，或加 `--port 9881` 修改端口。服务没有鉴权，建议仅在本机使用。
 
 ## 生成一段中文语音
 
@@ -72,18 +72,21 @@ R3.1 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版
 | `prompt_text` | 自动匹配内置录音 | 自定义参考录音请填写对应逐字稿 |
 | `prompt_language` | `zh` | 参考录音语言 |
 | `seed` | `-1` | 随机生成。也可指定 0 至 4294967295 的整数用于同机重复生成 |
-| `delivery` | `"default"` | R3.1 中文使用默认参考时支持 `"calm"` 平静、`"bright"` 轻快 |
+| `vocoder` | `"original"` | R3 系列中文可选 `"bigvgan"`，需要预先安装声码器 |
+| `delivery` | `"default"` | R3.2 和 R3.1 中文使用默认参考时支持 `"calm"` 平静、`"bright"` 轻快 |
 | `stability` | `"strong"` | R3 系列中文可选 `"off"`、`"light"`、`"balanced"` 或 `"strong"`。省略时沿用模型默认设置 |
 | `drafts` | `1` | 1 至 4。大于 1 时需要 R3 系列中文服务和[本地校对模型](REVIEW.md) |
 | `top_k` | `20` | 采样候选数 |
 | `top_p` | `0.74` | 累计概率阈值 |
 | `temperature` | `0.74` | 采样温度 |
 
-表中默认值以 R3.1 为准。R3 只支持默认语气，音高稳定默认为 `"off"`。R2 和 E20 的默认值见 `/health` 的 `sampling`。R3 和 R3.1 的 `is_half` 指语义侧配置，声学解码使用单精度。若自动重试，重放时传入响应头中的起始种子即可复现同一套重试逻辑。
+表中默认值以 R3.1 为准。R3 只支持默认语气，音高稳定默认为 `"off"`。R2 和 E20 的默认值见 `/health` 的 `sampling`。R3 系列的 `is_half` 指语义侧配置，声学解码使用单精度。若自动重试，重放时传入响应头中的起始种子即可复现同一套重试逻辑。
 
 默认仅传 `text` 即可。指定 `"ref_audio_path": "basic_121029.wav"` 只会换参考录音，切换权重需重启服务。响应头 `X-Seed` 记录起始随机种子，`X-Duration` 和 `X-Latency` 分别记录音频时长和合成耗时，单位均为秒。
 
 `/health` 的 `deliveries` 列出额外可选语气。示例请求体为 `{"text":"今天想和你分享一个小秘密。","delivery":"calm","seed":17}`。`X-Delivery` 为实际语气。预设连续生成异常时，服务会从原始种子改用默认语气重新合成整条请求，`X-Delivery-Fallback` 为 `1`，其余成功请求为 `0`。自定义参考或非中文合成请使用 `default`。[听三种语气](R31_DELIVERY.md)。
+
+R3.2 的 `/health` 中 `acoustic_correction` 为 `true`。成功请求响应头 `X-Acoustic-Correction` 为 `1` 时使用了自适应稳音，`stability` 设为 `off` 会同时关闭两级稳音。`/health` 中 `bigvgan` 表示本机可用性，`web_vocoder` 是网页初始值。API 省略 `vocoder` 时使用原始波形，响应头 `X-Vocoder` 返回实际选择。未安装时指定 `"bigvgan"` 会返回 422。可用 `{"text":"我们回去吧。","seed":17,"vocoder":"bigvgan"}` 测试。
 
 `X-Stability` 返回实际使用的音高稳定档位。`/health` 中的 `stability` 是模型默认值，`web_stability` 是网页初始值。旧版模型的 `web_stability` 为 `null`。非中文请求和旧模型仅支持关闭。示例请求体为 `{"text":"今天的风很温柔。","seed":17,"stability":"balanced"}`。详见[同种子对比](STABILITY.md)。
 

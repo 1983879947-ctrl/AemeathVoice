@@ -47,14 +47,14 @@ def main():
     print("metric         base      other    difference   95% paired interval")
     metrics = ["same_cam", "we_pair", "f0_mae", "f0_bias", "mel_rmse", "abs_dur",
                "voiced_diff", "res95", "hnr", "jitter", "shimmer", "mos", "edits"]
-    contours = ("median_diff", "span_diff", "end_diff", "end_err", "rise_diff", "rise_err",
-                "line_corr", "line_mae", "tail_corr", "tail_mae")
+    contours = ("last_diff", "last_err", "median_diff", "span_diff", "end_diff", "end_err", "rise_diff", "rise_err",
+                "line_corr", "line_mae", "tail_corr", "tail_mae", "whisper")
     metrics.extend(field for field in contours if field in a[keys[0]])
     for metric in metrics:
         data = np.array([[float(g[key][metric]) for key in keys] for g in (a, b)])
         if not np.isfinite(data).all():
             raise ValueError(f"Bad value in {metric}")
-        factor = len(keys) if metric == "edits" else 1
+        factor = len(keys) if metric in ("edits", "whisper") else 1
         x, y = data.mean(axis=1) * factor
         diffs = (data[1] - data[0]).reshape(len(fields), len(seeds)).mean(axis=1)
         lo, hi = np.percentile(diffs[sample].mean(axis=1) * factor, [2.5, 97.5])

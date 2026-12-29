@@ -16,6 +16,8 @@
 
 想把播放器和所有音频合成一个文件，运行 `python scripts/pack_listen.py`，打开 `aemeath_outputs/listen.html` 即可。打包只用 Python 标准库，无需下载模型。[试听说明及各组差异](docs/LISTEN.md)
 
+想直接听错读和漏字，可下载[计数与弱读对照](examples/reading_trial.wav)。6.23 秒起对比“一”和“七”，24.16 秒起听“落下了”。[停顿实验](docs/READING.md)、[跨模型重建](docs/BRIDGE.md)和[新增稳音训练](docs/REFINER.md)保留了逐句数据。
+
 ## R3.1 的变化
 
 沿用 R3 第 6 轮语义模型和参考音。声学训练选用 181 段真实对白，配合训练文本的合成语义序列，重新组合声学参数和音色条件。中文默认启用较强稳音，可以独立切换语气和稳音档位。

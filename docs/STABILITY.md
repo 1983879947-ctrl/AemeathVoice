@@ -1,6 +1,6 @@
 # 中文音高稳定
 
-适合尾音发抖、持续元音有细碎起伏的句子。R3 默认关闭。固定同一个随机种子，先从“适中”开始。如果惊讶、撒娇或问句的起伏不够明显，换成“轻微”或“关闭”。这个选项没有额外模型依赖。
+适合尾音发抖、持续元音有细碎起伏的句子。R3.1 默认较强，R3 默认关闭。[R3.1 新句对比](R31.md)包含相同稳音强度下的两套权重。固定同一个随机种子，可以从“适中”开始对照。如果惊讶、撒娇或问句的起伏不够明显，换成“轻微”或“关闭”。这个选项没有额外模型依赖。
 
 ## 试听
 
@@ -30,7 +30,7 @@
 | 较强 | `strong` | 较明显的局部抖动，建议复听语气和字音 |
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/aemeath_say.py --r3 --stability balanced --seed 17 --text "这张照片拍得真好，能送给我吗？" --output stable.wav
+.\.venv\Scripts\python.exe scripts/aemeath_say.py --r31 --stability balanced --seed 17 --text "这张照片拍得真好，能送给我吗？" --output stable.wav
 ```
 
 ## 处理方式与边界

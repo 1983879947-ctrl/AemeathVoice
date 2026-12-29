@@ -1,11 +1,18 @@
 {
   "model_name": "aemeath-voice",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "framework": "GPT-SoVITS v2 / v2Pro",
   "character": "爱弥斯 (Aemeath)",
   "game": "鸣潮 (Wuthering Waves)",
   "language": "zh-CN",
   "files": [
+    {
+      "path": "models/r31/aemeathR31Pro.pth",
+      "type": "SoVITS",
+      "size_bytes": 134979959,
+      "sha256": "74ab8bc755ad458d19817e936590c0f27baec432aabd70d59bbfe9842b0a9a82",
+      "recipe": "MX3"
+    },
     {
       "path": "models/r3/aemeathR3-e6.ckpt",
       "type": "GPT",
@@ -77,7 +84,7 @@
     }
   ],
   "training": {
-    "profile": "r3",
+    "profile": "r31",
     "validation_clips": 28,
     "validation_seconds": 127.617,
     "semantic": {
@@ -94,14 +101,25 @@
     },
     "acoustic": {
       "base": "GPT-SoVITS v2Pro",
-      "train_clips": 154,
-      "train_seconds": 811.304,
-      "batch": 4,
-      "epochs": 12,
-      "selected_epoch": 12,
-      "selected_step": 480,
-      "lr": 4e-05,
-      "freeze_decoder": true
+      "recipe": "MX3",
+      "blend": {
+        "H8": 0.25,
+        "D6": 0.75
+      },
+      "style_blend": {
+        "S6": 0.75,
+        "M05": 0.25
+      },
+      "supervised_clips": 181,
+      "synthetic_training_clips": 316,
+      "synthetic_internal_checks": 18,
+      "decoder_frozen": true,
+      "partial_updates": [
+        "H8",
+        "D6"
+      ],
+      "additional_condition": "S6",
+      "recipe_document": "docs/R3_TUNING.md"
     }
   },
   "license": "MIT",
@@ -110,8 +128,13 @@
     "No commercial use without authorization from KURO GAMES",
     "Character 'Aemeath' is IP of KURO GAMES"
   ],
-  "default_profile": "r3",
+  "default_profile": "r31",
   "profiles": {
+    "r31": {
+      "gpt": "models/r3/aemeathR3-e6.ckpt",
+      "sovits": "models/r31/aemeathR31Pro.pth",
+      "reference": "models/reference/story_301.wav"
+    },
     "r3": {
       "gpt": "models/r3/aemeathR3-e6.ckpt",
       "sovits": "models/r3/aemeathR3Pro_e12_s480.pth",
@@ -138,5 +161,33 @@
     "batch_size": 4,
     "s1_epochs": 12,
     "s2_epochs": 8
+  },
+  "training_r3": {
+    "profile": "r3",
+    "validation_clips": 28,
+    "validation_seconds": 127.617,
+    "semantic": {
+      "base": "GPT-SoVITS v2",
+      "train_clips": 236,
+      "train_seconds": 1216.062,
+      "batch": 4,
+      "accumulate": 4,
+      "epochs": 12,
+      "selected_epoch": 6,
+      "selected_step": 90,
+      "lr": 0.0011,
+      "right_padding": true
+    },
+    "acoustic": {
+      "base": "GPT-SoVITS v2Pro",
+      "train_clips": 154,
+      "train_seconds": 811.304,
+      "batch": 4,
+      "epochs": 12,
+      "selected_epoch": 12,
+      "selected_step": 480,
+      "lr": 4e-05,
+      "freeze_decoder": true
+    }
   }
 }

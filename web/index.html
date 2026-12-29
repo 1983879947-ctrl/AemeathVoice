@@ -175,6 +175,14 @@
     <input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="随机" style="width:128px;">
   </div>
 
+  <div id="deliveryBox" class="row" style="display:none">
+    <label for="delivery">中文语气</label>
+    <select id="delivery">
+      <option value="default">默认</option>
+    </select>
+    <small>改变停顿和语调。语气越活泼，越需要复听字音。</small>
+  </div>
+
   <div id="stabilityBox" class="row" style="display:none">
     <label for="stability">音高稳定</label>
     <select id="stability">
@@ -219,6 +227,17 @@ const audioEl = $('audio');
 let activeModel = '';
 let reviewEnabled = false;
 let stabilityEnabled = false;
+let deliveries = {};
+
+function updateDeliveries(options) {
+  deliveries = options || {};
+  const list = $('delivery');
+  list.replaceChildren(new Option('默认', 'default'));
+  for (const [key, label] of Object.entries(deliveries)) {
+    list.add(new Option(label, key));
+  }
+  list.value = 'default';
+}
 function refreshDrafts() {
   const show = reviewEnabled && $('lang').value === 'zh';
   $('reviewBox').style.display = show ? 'flex' : 'none';
@@ -226,6 +245,9 @@ function refreshDrafts() {
   const allowStability = stabilityEnabled && $('lang').value === 'zh';
   $('stabilityBox').style.display = allowStability ? 'flex' : 'none';
   $('stability').disabled = !allowStability;
+  const showDelivery = Object.keys(deliveries).length > 0 && $('lang').value === 'zh';
+  $('deliveryBox').style.display = showDelivery ? 'flex' : 'none';
+  $('delivery').disabled = !showDelivery;
 }
 $('lang').addEventListener('change', refreshDrafts);
 let audioURL = '';
@@ -238,6 +260,7 @@ async function checkHealth() {
     const j = await r.json();
     if (j.status === 'ok') {
       if (activeModel !== j.model || reviewEnabled !== !!j.review || stabilityEnabled !== !!j.web_stability) {
+        updateDeliveries(j.deliveries);
         stabilityEnabled = !!j.web_stability;
         $('stability').value = j.web_stability || 'off';
         reviewEnabled = !!j.review;
@@ -249,7 +272,7 @@ async function checkHealth() {
         }
       }
       statusEl.className = 'status ok';
-      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? (j.variant === 'r3' ? ' · 混合精度' : ' · 半精度') : ''}`;
+      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? (['r3', 'r31'].includes(j.variant) ? ' · 混合精度' : ' · 半精度') : ''}`;
       synthBtn.disabled = busy;
     } else {
       throw new Error(j.message || 'API 未就绪');
@@ -291,6 +314,7 @@ async function synthesize() {
         text: text,
         text_language: $('lang').value,
         stability: $('stability').disabled ? 'off' : $('stability').value,
+        delivery: $('delivery').disabled ? 'default' : $('delivery').value,
         drafts: $('drafts').disabled ? 1 : Number($('drafts').value),
         top_k: parseInt($('top_k').value),
         top_p: parseFloat($('top_p').value),
@@ -317,10 +341,12 @@ async function synthesize() {
     const duration = r.headers.get('X-Duration') || '?';
     const latency = r.headers.get('X-Latency') || (Date.now() - t0) / 1000;
     const choice = r.headers.get('X-Selected-Drafts');
+    const delivery = r.headers.get('X-Delivery-Fallback') === '1'
+        ? '默认（预设未通过检查，已自动重试）' : deliveries[r.headers.get('X-Delivery')];
     const stable = {light: '轻微', balanced: '适中', strong: '较强'}[r.headers.get('X-Stability')];
     const doubts = Number(r.headers.get('X-Readback-Edits') || 0);
     const check = choice ? (' · 已择优' + (doubts ? ' · 识别有 ' + doubts + ' 处音节差异，请复听' : '')) : '';
-    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '') + (stable ? ' · 音高稳定 ' + stable : '') + check;
+    $('meta').textContent = `音频时长 ${duration}s · 合成耗时 ${latency}s` + (seed ? ' · 种子 ' + seed : '') + (delivery ? ' · 语气 ' + delivery : '') + (stable ? ' · 音高稳定 ' + stable : '') + check;
   } catch (e) {
     alert('合成失败: ' + e.message);
   } finally {

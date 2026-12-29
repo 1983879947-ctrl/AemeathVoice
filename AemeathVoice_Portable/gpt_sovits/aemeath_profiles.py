@@ -1,5 +1,7 @@
 """Shared model selection for the source and portable entry points."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import hashlib
+import re
 import json
 from pathlib import Path
 
@@ -16,36 +18,107 @@ class VoiceProfile:
     top_p: float = 0.6
     temperature: float = 0.6
     stability: str = "off"
+    deliveries: dict = field(default_factory=dict, compare=False, repr=False)
+
+    def delivery(self, key, language, custom=False):
+        if key == "default":
+            return None
+        if language != "zh" or custom:
+            raise ValueError("预设语气仅适用于默认参考录音的中文合成")
+        if key not in self.deliveries:
+            raise ValueError("当前模型没有这个语气预设")
+        return self.deliveries[key]
+
+    @property
+    def r3_family(self):
+        return self.variant in ("r3", "r31")
 
     @property
     def sampling(self):
         return dict(top_k=self.top_k, top_p=self.top_p, temperature=self.temperature)
 
 
-def r3_info(models):
-    manifest = models / "r3" / "manifest.json"
+def r3_info(models, variant="r3"):
+    if variant not in ("r3", "r31"):
+        raise ValueError("无效的 R3 系列配置")
+    manifest = models / variant / "manifest.json"
     if not manifest.is_file():
         return None
     data = json.loads(manifest.read_text(encoding="utf-8"))
     for key in ("gpt", "sovits", "reference"):
         name = data[key]
-        if not name or name in (".", "..") or "/" in name or "\\" in name or ":" in name:
-            raise ValueError(f"R3 清单的 {key} 应为文件名")
+        if (not isinstance(name, str) or not name or name in (".", "..")
+                or "/" in name or "\\" in name or ":" in name):
+            raise ValueError(f"{variant} 清单的 {key} 应为文件名")
+    if data.get("gpt_source", variant) not in (variant, "r3"):
+        raise ValueError("无效的 GPT 来源")
+    if data.get("stability", "off") not in ("off", "light", "balanced", "strong"):
+        raise ValueError("无效的音高稳定档位")
     return data
 
 
+def _deliveries(folder, checksum):
+    if not checksum:
+        return {}
+    source = folder / "prosody.json"
+    content = source.read_text(encoding="utf-8")
+    if hashlib.sha256(content.encode("utf-8")).hexdigest() != checksum:
+        raise ValueError("语气预设文件校验失败，请重新获取模型目录")
+    data = json.loads(content)
+    if data.get("version") != 1 or not isinstance(data.get("entries"), dict):
+        raise ValueError("语气配置格式无效")
+    for name, item in data["entries"].items():
+        if not re.fullmatch("[a-z][a-z0-9_]{0,23}", name) or name == "default":
+            raise ValueError("语气预设名称无效")
+        if not isinstance(item, dict) or not all(
+            isinstance(item.get(k), str) and 0 < len(item[k].strip()) <= limit
+            for k, limit in (("label", 16), ("text", 128))
+        ):
+            raise ValueError("语气预设的名称或提示文本无效")
+        codes = item.get("codes")
+        if (not isinstance(codes, list) or not 24 <= len(codes) <= 320
+                or not all(type(symbol) is int and 0 <= symbol < 1024 for symbol in codes)):
+            raise ValueError("语气预设的语义序列无效")
+    return data["entries"]
+
+
+def _r3_profile(models, variant):
+    data = r3_info(models, variant)
+    if data:
+        return VoiceProfile(
+            data["model"], variant, models / data.get("gpt_source", variant) / data["gpt"],
+            models / variant / data["sovits"], models / "reference" / data["reference"],
+            data["version"], stability=data.get("stability", "off"),
+            deliveries=_deliveries(models / variant, data.get("prosody_sha256")),
+            **data["sampling"]
+        )
+
+
+def _available(profile):
+    return profile is not None and all(
+        path.is_file() and path.stat().st_size > 1024
+        for path in (profile.gpt, profile.sovits, profile.reference)
+    )
+
+
 def select_profile(models, variant="auto"):
-    if variant not in ("auto", "original", "r2", "r3"):
-        raise ValueError("AEMEATH_VARIANT 应为 auto、r3、r2 或 original")
-    if variant in ("auto", "r3"):
-        r3 = r3_info(models)
-        if r3:
-            return VoiceProfile(
-                r3["model"], "r3", models / "r3" / r3["gpt"], models / "r3" / r3["sovits"],
-                models / "reference" / r3["reference"], r3["version"], **r3["sampling"]
-            )
-        if variant == "r3":
-            raise FileNotFoundError("缺少 models/r3/manifest.json，请更新仓库并执行 git lfs pull")
+    if variant not in ("auto", "original", "r2", "r3", "r31"):
+        raise ValueError("AEMEATH_VARIANT 应为 auto、r31、r3、r2 或 original")
+    if variant in ("auto", "r31", "r3"):
+        if variant == "auto":
+            latest = _r3_profile(models, "r31")
+            if _available(latest):
+                return latest
+            previous = _r3_profile(models, "r3")
+            if latest is not None and not _available(previous):
+                return latest
+            if previous is not None:
+                return previous
+        else:
+            selected = _r3_profile(models, variant)
+            if selected is None:
+                raise FileNotFoundError(f"缺少 models/{variant}/manifest.json，请更新仓库并执行 git lfs pull")
+            return selected
     if variant in ("auto", "r2"):
         for dirname in ("r2", "local_r2"):
             root = models / dirname

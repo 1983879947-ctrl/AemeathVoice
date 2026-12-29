@@ -17,13 +17,15 @@ def main():
     parser.add_argument("--output", type=Path)
     voice = parser.add_mutually_exclusive_group()
     voice.add_argument("--r2", action="store_true", help="选择旧版 R2")
+    voice.add_argument("--r31", action="store_true", help="选择 R3.1")
     voice.add_argument("--r3", action="store_true", help="选择 R3")
     voice.add_argument("--original", action="store_true", help="选择 E20")
     parser.add_argument("--seed", type=int, default=-1, help="固定随机种子，-1 表示随机")
+    parser.add_argument("--delivery", default="default", help="中文语气预设，默认使用模型原有语气")
     parser.add_argument("--stability", choices=["off", "light", "balanced", "strong"],
-                        help="R3 中文音高稳定，可关闭或选择轻微、适中、较强")
+                        help="R3 系列中文音高稳定，可关闭或选择轻微、适中、较强")
     parser.add_argument("--drafts", type=int, choices=(1, 2, 3, 4), default=1,
-                        help="R3 中文每段合成次数。多次择优需安装本地校对模型")
+                        help="R3 系列中文每段合成次数。多次择优需安装本地校对模型")
     args = parser.parse_args()
     if not -1 <= args.seed < 2 ** 32:
         parser.error("--seed 需为 -1 至 4294967295 的整数")
@@ -31,6 +33,8 @@ def main():
         parser.error("--text 不能为空")
     if args.original:
         os.environ["AEMEATH_VARIANT"] = "original"
+    elif args.r31:
+        os.environ["AEMEATH_VARIANT"] = "r31"
     elif args.r2 or args.r3:
         os.environ["AEMEATH_VARIANT"] = "r2" if args.r2 else "r3"
     output = args.output or ROOT / "aemeath_outputs" / datetime.now().strftime("%Y%m%d_%H%M%S_%f.wav")
@@ -44,11 +48,16 @@ def main():
     import soundfile as sf
 
     reference, transcript = api.resolve_reference(ref, args.ref_text)
-    if args.drafts > 1 and (api.PROFILE.variant != "r3" or args.lang != "zh"):
-        parser.error("择优模式目前只支持 R3 中文")
-    if args.stability not in (None, "off") and (api.PROFILE.variant != "r3" or args.lang != "zh"):
-        parser.error("音高稳定仅支持 R3 中文")
+    if args.drafts > 1 and (not api.PROFILE.r3_family or args.lang != "zh"):
+        parser.error("择优模式目前只支持 R3 系列中文")
+    if args.stability not in (None, "off") and (not api.PROFILE.r3_family or args.lang != "zh"):
+        parser.error("音高稳定仅支持 R3 系列中文")
+    try:
+        delivery = api.PROFILE.delivery(args.delivery, args.lang, bool(ref or args.ref_text))
+    except ValueError as exc:
+        parser.error(str(exc))
     audit = []
+    delivery_status = {}
     api.init_model()
     language = api._i18n({"zh": "中文", "en": "英文", "ja": "日文"}[args.lang])
     sr, audio = list(api._tts_model(
@@ -60,10 +69,14 @@ def main():
         seed=args.seed,
         drafts=args.drafts,
         stability=args.stability,
+        delivery=delivery,
+        delivery_status=delivery_status,
         audit=audit,
     ))[-1]
     output.parent.mkdir(parents=True, exist_ok=True)
     sf.write(output, audio.astype("float32", copy=False), sr, format="WAV")
+    if delivery_status.get("fallback"):
+        print("预设语气未通过完整性检查，已用同一种子和默认语气重新合成全文")
     if audit:
         print("各段选中的候选序号", [r["draft"] for r in audit])
         print("识别音节差异（仅供复听参考）", sum(r["edits"] for r in audit))

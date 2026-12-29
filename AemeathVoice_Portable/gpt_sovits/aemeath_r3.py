@@ -10,6 +10,7 @@ import torch
 from aemeath_stability import PRESETS, apply_stability
 
 from aemeath_quality import (
+    InvalidPrediction,
     checked_prediction,
     join_32k,
     level_32k,
@@ -42,13 +43,12 @@ def _frontend(runtime, text, language, target=False):
     return ids, feature
 
 
-def _reference(runtime, path, transcript, language):
+def _reference(runtime, path, transcript, language, delivery=None):
     import librosa
     from module.mel_processing import spectrogram_torch
 
     net = runtime.vq_model
     cfg = net.aemeath_profile
-    ph, bert = _frontend(runtime, transcript, language)
     x, rate = sf.read(path, dtype="float32")
     if x.ndim == 2:
         x = x.mean(axis=1)
@@ -56,8 +56,16 @@ def _reference(runtime, path, transcript, language):
         raise ValueError("参考音频为空、静音或无效")
     known = (len(x) <= rate * 12 and
              hashlib.sha256(Path(path).read_bytes()).hexdigest() == cfg["reference_sha256"])
-    if known and cfg.get("prompt_codes"):
-        codes = torch.tensor([cfg["prompt_codes"]], dtype=torch.long, device=runtime.device)
+    if delivery is not None and (not known or language != "zh"):
+        raise ValueError("预设语气需要模型随附的默认中文参考音频")
+    # Never modify profile state. A custom prompt applies only to this invocation.
+    prompt_codes = cfg.get("prompt_codes")
+    if delivery is not None:
+        transcript = delivery["text"]
+        prompt_codes = delivery["codes"]
+    ph, bert = _frontend(runtime, transcript, language)
+    if known and prompt_codes:
+        codes = torch.tensor([prompt_codes], dtype=torch.long, device=runtime.device)
     else:
         wave = librosa.resample(x, orig_sr=rate, target_sr=16000)
         pad = round(16000 * cfg["prompt_silence"])
@@ -80,11 +88,41 @@ def _reference(runtime, path, transcript, language):
 
 @torch.no_grad()
 def synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_language,
-               top_k=None, top_p=None, temperature=None, seed=-1, drafts=1, audit=None, stability=None):
-    """Return the same (sample rate, waveform) list as the original inference entry point."""
+               top_k=None, top_p=None, temperature=None, seed=-1, drafts=1, audit=None, stability=None,
+               delivery=None, delivery_status=None):
+    """Retry the entire request with the default prompt if an optional delivery fails."""
+    initial = secrets.randbelow(2 ** 32) if seed is None or seed < 0 else seed
+
+    def attempt(preset):
+        # Discard incomplete reviews from a failed multi-clause request.
+        reviews = [] if audit is not None else None
+        result = _synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_language,
+                             top_k, top_p, temperature, initial, drafts, reviews, stability, preset)
+        if audit is not None:
+            audit.extend(reviews)
+        return result
+
+    if delivery_status is not None:
+        delivery_status["fallback"] = False
+    try:
+        return attempt(delivery)
+    except InvalidPrediction:
+        if delivery is None:
+            raise
+    # Drop the exception and any retained tensors before running the retry.
+    result = attempt(None)
+    if delivery_status is not None:
+        delivery_status["fallback"] = True
+    return result
+
+
+def _synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_language,
+                top_k, top_p, temperature, initial, drafts, audit, stability, delivery):
     net = runtime.vq_model
     cfg = net.aemeath_profile
     language = runtime.dict_language[text_language]
+    if delivery is not None and language != "zh":
+        raise ValueError("预设语气仅支持中文")
     if stability is None:
         stability = cfg.get("stability", "off") if language == "zh" else "off"
     if stability != "off" and (language != "zh" or stability not in PRESETS):
@@ -98,9 +136,8 @@ def synthesize(runtime, ref_wav_path, prompt_text, prompt_language, text, text_l
         examine = reviewer().measure
     chunks = split_mandarin(text) if language == "zh" else [text.strip()]
     ref_ph, ref_bert, prompt, style = _reference(
-        runtime, ref_wav_path, prompt_text, runtime.dict_language[prompt_language]
+        runtime, ref_wav_path, prompt_text, runtime.dict_language[prompt_language], delivery
     )
-    initial = secrets.randbelow(2 ** 32) if seed is None or seed < 0 else seed
     device = runtime.device
     rendered = []
     for index, chunk in enumerate(chunks):

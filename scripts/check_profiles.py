@@ -1,4 +1,5 @@
 """Test source and portable model selection without installing torch or downloading weights."""
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -43,7 +44,7 @@ class VoiceTest(unittest.TestCase):
         self.assertEqual(voice.reference, self.models / "reference" / "demo.wav")
 
     def test_explicit_selection(self):
-        for variant in ("r2", "r3"):
+        for variant in ("r2", "r3", "r31"):
             with self.assertRaises(FileNotFoundError):
                 select_profile(self.models, variant)
         self.write("r2")
@@ -54,6 +55,67 @@ class VoiceTest(unittest.TestCase):
         self.assertEqual(select_profile(self.models, "original").reference.name, "basic_121029.wav")
         with self.assertRaises(ValueError):
             select_profile(self.models, "invalid")
+
+    def test_acoustic_upgrade_shares_gpt(self):
+        self.write("r3", self.info)
+        self.write("r31", dict(self.info, model="r31-demo", gpt_source="r3",
+                               sovits="upgrade.pth", stability="strong"))
+        new = select_profile(self.models, "r31")
+        old = select_profile(self.models, "r3")
+        self.assertEqual(new.gpt, old.gpt)
+        self.assertEqual(new.sovits, self.models / "r31" / "upgrade.pth")
+        self.assertEqual(new.stability, "strong")
+        self.assertEqual(old.stability, "off")
+        self.assertTrue(new.r3_family and old.r3_family)
+        self.assertFalse(select_profile(self.models, "original").r3_family)
+        self.assertEqual(select_profile(self.models).variant, "r31")
+
+    def test_pointer_fallback_with_installed_r3(self):
+        self.write("r3", self.info)
+        self.write("r31", dict(self.info, model="r31-demo", gpt_source="r3"))
+        old = select_profile(self.models, "r3")
+        new = select_profile(self.models, "r31")
+        old.reference.parent.mkdir()
+        for p in (old.gpt, old.sovits, old.reference):
+            p.write_bytes(bytes(2048))
+        new.sovits.write_bytes(b"version https://git-lfs.github.com/spec/v1")
+        self.assertEqual(select_profile(self.models).name, old.name)
+        self.assertEqual(select_profile(self.models, "r31").name, new.name)
+        new.sovits.write_bytes(bytes(2048))
+        self.assertEqual(select_profile(self.models).name, new.name)
+
+    def test_reject_invalid_upgrade(self):
+        for fields in ({"gpt_source": "../r3"}, {"stability": "maximum"},
+                       {"sovits": "D:demo.pth"}, {"reference": None}):
+            self.write("r31", dict(self.info, **fields))
+            with self.assertRaises(ValueError):
+                select_profile(self.models, "r31")
+
+    def test_delivery_selection(self):
+        item = dict(label="轻快", text="测试台词。", codes=list(range(80)))
+        data = dict(version=1, entries={"bright": item})
+        source = json.dumps(data)
+        details = dict(self.info, prosody_sha256=hashlib.sha256(source.encode()).hexdigest())
+        self.write("r31", details)
+        path = self.models / "r31" / "prosody.json"
+        path.write_text(source, encoding="utf-8")
+        profile = select_profile(self.models, "r31")
+        self.assertEqual(profile.delivery("bright", "zh"), item)
+        self.assertIsNone(profile.delivery("default", "zh", True))
+        self.assertIsNone(profile.delivery("default", "ja"))
+        for args in (("bright", "zh", True), ("bright", "ja"), ("new", "zh")):
+            with self.assertRaises(ValueError):
+                profile.delivery(*args)
+        path.write_text(source + " ", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            select_profile(self.models)
+        for invalid in ([4], [True] * 80, [1024] * 80, [-1] * 80):
+            item["codes"] = invalid
+            source = json.dumps(data)
+            self.write("r31", dict(self.info, prosody_sha256=hashlib.sha256(source.encode()).hexdigest()))
+            path.write_text(source, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                select_profile(self.models)
 
     def test_paths_must_be_plain_names(self):
         for invalid in ("../model.ckpt", "C:\\input", ".", "", "a/b"):

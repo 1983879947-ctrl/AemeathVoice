@@ -32,12 +32,15 @@ def main():
     parser.add_argument("--reload", action="store_true")
     voice = parser.add_mutually_exclusive_group()
     voice.add_argument("--r2", action="store_true", help="选择旧版 R2")
+    voice.add_argument("--r31", action="store_true", help="选择 R3.1")
     voice.add_argument("--r3", action="store_true", help="选择 R3")
     voice.add_argument("--original", action="store_true", help="选择 E20 和纯对白参考")
     parser.add_argument("--open", action="store_true", help="加载完成后打开浏览器")
     args = parser.parse_args()
     if args.original:
         os.environ["AEMEATH_VARIANT"] = "original"
+    elif args.r31:
+        os.environ["AEMEATH_VARIANT"] = "r31"
     elif args.r2 or args.r3:
         os.environ["AEMEATH_VARIANT"] = "r2" if args.r2 else "r3"
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")

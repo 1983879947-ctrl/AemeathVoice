@@ -16,7 +16,7 @@ git lfs pull
 py -3.11 scripts/verify_models.py
 ```
 
-已有仓库可以在项目根目录运行 `git pull --ff-only`、`git lfs pull`，再运行校验脚本。它会核对 R3、R2、E20 三组权重和对应参考音频的大小与 SHA-256，共九项。只检查 R3 可加 `--profile r3`。如果权重只有一百多字节，请检查 Git LFS。
+已有仓库可以在项目根目录运行 `git pull --ff-only`、`git lfs pull`，再运行校验脚本。它会核对 R3.1、R3、R2、E20 的权重和参考录音，去重后共十项，另验 R3.1 语气文件的 SHA-256。只检查 R3.1 可加 `--profile r31`。R3.1 复用 `models/r3/` 下的语义权重。如果权重只有一百多字节，请检查 Git LFS。
 
 ## 2. 准备 Python 环境
 
@@ -59,7 +59,9 @@ AemeathVoice_Portable/
 .\.venv\Scripts\python.exe scripts/launch_aemeath_api.py --open
 ```
 
-启动器优先使用 `.venv`，其次查找便携 Python，最后调用 `py -3.11`。首次加载需等待一段时间。打开 [控制台](http://127.0.0.1:9880/) 输入一句中文，在 [健康检查](http://127.0.0.1:9880/health) 确认 `model` 为 `aemeath-r3-s1e6-pro12`、`reference` 为 `story_301.wav`。
+启动器优先使用 `.venv`，其次查找便携 Python，最后调用 `py -3.11`。首次加载需等待一段时间。打开 [控制台](http://127.0.0.1:9880/) 输入一句中文，在 [健康检查](http://127.0.0.1:9880/health) 确认 `model` 为 `aemeath-r31-s1e6-mx3`、`reference` 为 `story_301.wav`。
+
+自动模式下，若只下载了 R3 的完整权重和参考录音，可以继续使用 R3。要固定版本，双击 `start_r31.bat` 或加 `--r31` 指定 R3.1。使用 `start_r3.bat` 或 `--r3` 启动原版 R3。
 
 按 `Ctrl+C` 关闭服务。R2 可用 `start_r2.bat` 或 `--r2` 启动，E20 可用 `start_e20.bat` 或 `--original` 启动。若端口被占用，可加 `--port 9881`。
 

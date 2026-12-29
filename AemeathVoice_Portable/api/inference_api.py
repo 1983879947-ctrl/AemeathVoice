@@ -50,7 +50,7 @@ _exe_root = _exe_root()
 MODELS_DIR_CANDIDATES = [
     _exe_root / "models" if _exe_root else None,
     _exe_root / "AemeathVoice_Portable" / "models" if _exe_root else None,
-    ROOT.parent / "models" if any((ROOT.parent / "models" / d / "manifest.json").is_file() for d in ("r2", "r3")) else None,
+    ROOT.parent / "models" if any((ROOT.parent / "models" / d / "manifest.json").is_file() for d in ("r2", "r3", "r31")) else None,
     ROOT / "models",
     ROOT / "AemeathVoice_Portable" / "models",
     ROOT.parent / "AemeathVoice_Portable" / "models",
@@ -130,7 +130,7 @@ from pydantic import BaseModel, Field
 app = FastAPI(
     title="Aemeath Voice API",
     description="爱弥斯语音克隆模型 HTTP 服务",
-    version="1.2.0",
+    version="1.3.0",
 )
 
 # 全局模型
@@ -212,9 +212,10 @@ class TTSRequest(BaseModel):
     prompt_text: Optional[str] = Field(None, description="参考音频对应文本（可选）")
     prompt_language: str = Field("zh", description="参考音频语言")
     stability: Optional[Literal["off", "light", "balanced", "strong"]] = Field(
-        None, description="R3 中文音高稳定，省略时沿用模型默认设置"
+        None, description="R3 系列中文音高稳定，省略时沿用模型默认设置"
     )
-    drafts: int = Field(1, ge=1, le=4, description="每段候选数，2 至 4 需已安装校对模型的 R3 中文服务")
+    delivery: str = Field("default", max_length=24, description="中文语气，选项见 /health 的 deliveries")
+    drafts: int = Field(1, ge=1, le=4, description="每段候选数，2 至 4 需已安装校对模型的 R3 系列中文服务")
     seed: int = Field(-1, ge=-1, le=4294967295, description="随机种子，-1 表示随机")
     top_k: int = Field(PROFILE.top_k, ge=-1, description="Top-K 采样（-1 禁用）")
     top_p: float = Field(PROFILE.top_p, ge=0, le=1, description="Nucleus 采样阈值")
@@ -251,7 +252,7 @@ ROOT 解析策略：
 @app.get("/health")
 async def health():
     review = False
-    if PROFILE.variant == "r3":
+    if PROFILE.r3_family:
         from aemeath_review import available
         review = available()
     preference = os.environ.get("AEMEATH_WEB_DRAFTS", "1")
@@ -268,7 +269,8 @@ async def health():
         "sampling": PROFILE.sampling,
         "review": review,
         "stability": PROFILE.stability,
-        "web_stability": stability if PROFILE.variant == "r3" else None,
+        "deliveries": {k: v["label"] for k, v in PROFILE.deliveries.items()},
+        "web_stability": stability if PROFILE.r3_family else None,
         "web_drafts": int(preference) if review and preference in ("2", "3", "4") else 1,
         "device": _device,
     }
@@ -305,9 +307,12 @@ async def tts(req: TTSRequest):
         "basic_121068.wav": "世界由我守护。目标揭露",
     }
     if Path(ref_audio).name not in known_prompts:
-        r3 = r3_info(MODELS_DIR)
-        if r3:
-            known_prompts[r3["reference"]] = r3["transcript"]
+        for key in (("r31", "r3") if PROFILE.variant == "r31" else ("r3",)):
+            info = r3_info(MODELS_DIR, key)
+            if info:
+                known_prompts.setdefault(info["reference"], info["transcript"])
+            if Path(ref_audio).name in known_prompts:
+                break
     prompt_text = req.prompt_text or known_prompts.get(Path(ref_audio).name)
     if not prompt_text:
         raise HTTPException(422, "使用自定义参考音频时请提供对应的 prompt_text")
@@ -328,13 +333,18 @@ async def tts(req: TTSRequest):
         hard_cap_sec = max(6.0, text_len * 1.5)
         seed = req.seed if req.seed >= 0 else secrets.randbelow(2 ** 32)
         audit = []
+        delivery_status = {}
+        selected_delivery = PROFILE.delivery(
+            req.delivery, req.text_language,
+            bool(req.ref_audio_path or req.prompt_text or req.prompt_language != "zh")
+        )
         stability = req.stability
         if stability is None:
             stability = PROFILE.stability if req.text_language == "zh" else "off"
-        if stability != "off" and (PROFILE.variant != "r3" or req.text_language != "zh"):
-            raise HTTPException(422, "音高稳定仅支持 R3 中文")
-        if req.drafts > 1 and (PROFILE.variant != "r3" or req.text_language != "zh"):
-            raise HTTPException(422, "择优模式目前只支持 R3 中文")
+        if stability != "off" and (not PROFILE.r3_family or req.text_language != "zh"):
+            raise HTTPException(422, "音高稳定仅支持 R3 系列中文")
+        if req.drafts > 1 and (not PROFILE.r3_family or req.text_language != "zh"):
+            raise HTTPException(422, "择优模式目前只支持 R3 系列中文")
         result = list(_tts_model(
             ref_wav_path=ref_audio,
             prompt_text=prompt_text,
@@ -345,7 +355,8 @@ async def tts(req: TTSRequest):
             top_p=req.top_p,
             temperature=req.temperature,
             seed=seed,
-            **({"stability": stability} if PROFILE.variant == "r3" else {}),
+            **({"stability": stability} if PROFILE.r3_family else {}),
+            **({"delivery": selected_delivery, "delivery_status": delivery_status} if selected_delivery else {}),
             **({"drafts": req.drafts, "audit": audit} if req.drafts > 1 else {}),
         ))
         if not result:
@@ -353,7 +364,7 @@ async def tts(req: TTSRequest):
 
         sr, audio = result[-1]
         # 失控硬截断：输出 > 硬上限 → 截断音频（保留到硬上限对应位置）
-        if PROFILE.variant != "r3" and audio is not None and sr:
+        if not PROFILE.r3_family and audio is not None and sr:
             dur = len(audio) / sr
             if dur > hard_cap_sec:
                 cap_samples = int(hard_cap_sec * sr)
@@ -383,6 +394,8 @@ async def tts(req: TTSRequest):
                 "X-Seed": str(seed),
                 "X-Drafts": str(req.drafts),
                 "X-Stability": stability,
+                "X-Delivery": "default" if delivery_status.get("fallback") else req.delivery,
+                "X-Delivery-Fallback": "1" if delivery_status.get("fallback") else "0",
                 **({
                     "X-Selected-Drafts": ",".join(str(q["draft"]) for q in audit),
                     "X-Readback-Edits": str(sum(q["edits"] for q in audit)),

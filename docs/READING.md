@@ -40,3 +40,19 @@ R3.1 的中文前端已经把计数开头的“一”和句尾的“了”转成
 ```console
 python scripts/summarize_paired.py docs/r31-reading.csv --reference plain
 ```
+
+## 换一组台词后，句首停顿的收益没有复现
+
+使用 48 句、三个种子 19、117、2843，每种设置 144 段。[432 条记录](reading-style.csv)包含易读错的计数、短回答和尾字，每组目标 1,173 个音节。
+
+| 处理 | SenseVoice 差异 | Whisper 差异 |
+| --- | ---: | ---: |
+| plain，保留原文 | 30 | 43 |
+| pause，在句首加逗号 | 32 | 38 |
+| adaptive，按句型调整停顿或延长句尾 | 41 | 49 |
+
+句首加逗号的两列变化分别为 +2 和 −5，95% 整句配对区间分别为 −8 至 +11 和 −17 至 +7。自适应规则的两列都增加了错误。保留默认输入方式，遇到具体错读再按句调整。
+
+```console
+python scripts/summarize_paired.py docs/reading-style.csv --reference plain
+```

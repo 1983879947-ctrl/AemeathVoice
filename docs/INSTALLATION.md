@@ -61,7 +61,7 @@ AemeathVoice_Portable/
 
 启动器优先使用 `.venv`，其次查找便携 Python，最后调用 `py -3.11`。首次加载需等待一段时间。打开 [控制台](http://127.0.0.1:9880/) 输入一句中文，在 [健康检查](http://127.0.0.1:9880/health) 确认 `model` 为 `aemeath-r31-s1e6-mx3`、`reference` 为 `story_301.wav`。
 
-自动模式下，若只下载了 R3 的完整权重和参考录音，可以继续使用 R3。试用 [R3.2](R32.md) 可双击 `start_r32.bat`，它共用 R3 语义权重、R3.1 声学权重和语气文件，需要安装 `safetensors`。额外的 BigVGAN 仅在选择重建波形时使用。要固定版本，双击 `start_r31.bat` 或加 `--r31` 指定 R3.1。使用 `start_r3.bat` 或 `--r3` 启动原版 R3。
+自动模式下，若只下载了 R3 的完整权重和参考录音，可以继续使用 R3。试用 [R3.2](R32.md) 可双击 `start_r32.bat`，它共用 R3 语义权重、R3.1 声学权重和语气文件，需要安装 `safetensors`。额外的 BigVGAN 仅在选择重建波形时使用。试用[双模型朗读](DUAL.md)需另外安装 `requirements-dual.txt` 和约 3.44 GB 的朗读资源。要固定版本，双击 `start_r31.bat` 或加 `--r31` 指定 R3.1。使用 `start_r3.bat` 或 `--r3` 启动原版 R3。
 
 按 `Ctrl+C` 关闭服务。R2 可用 `start_r2.bat` 或 `--r2` 启动，E20 可用 `start_e20.bat` 或 `--original` 启动。若端口被占用，可加 `--port 9881`。
 

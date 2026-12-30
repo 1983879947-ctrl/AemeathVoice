@@ -1,0 +1,4 @@
+# Optional dependencies for the separate Mandarin reader.
+-r requirements.txt
+x-transformers==2.28.4
+omegaconf==2.3.0

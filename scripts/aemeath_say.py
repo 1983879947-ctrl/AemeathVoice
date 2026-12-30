@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--output", type=Path)
     voice = parser.add_mutually_exclusive_group()
     voice.add_argument("--r2", action="store_true", help="选择旧版 R2")
+    voice.add_argument("--r33", action="store_true", help="选择 R3.3，启用微调的 32 kHz 波形解码器")
     voice.add_argument("--r32", action="store_true", help="选择 R3.2，中文语音使用自适应稳音网络")
     voice.add_argument("--r31", action="store_true", help="选择 R3.1")
     voice.add_argument("--r3", action="store_true", help="选择 R3")
@@ -36,6 +37,8 @@ def main():
         parser.error("--text 不能为空")
     if args.original:
         os.environ["AEMEATH_VARIANT"] = "original"
+    elif args.r33:
+        os.environ["AEMEATH_VARIANT"] = "r33"
     elif args.r32:
         os.environ["AEMEATH_VARIANT"] = "r32"
     elif args.r31:

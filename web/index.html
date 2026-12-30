@@ -287,7 +287,7 @@ async function checkHealth() {
         }
       }
       statusEl.className = 'status ok';
-      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? (['r3', 'r31', 'r32'].includes(j.variant) ? ' · 混合精度' : ' · 半精度') : ''}`;
+      statusEl.textContent = `✓ API 就绪 · ${j.model} · ${j.reference} · ${j.device}${j.is_half ? (['r3', 'r31', 'r32', 'r33'].includes(j.variant) ? ' · 混合精度' : ' · 半精度') : ''}`;
       synthBtn.disabled = busy;
     } else {
       throw new Error(j.message || 'API 未就绪');

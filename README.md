@@ -18,6 +18,12 @@
 
 想直接听错读和漏字，可下载[计数与弱读对照](examples/reading_trial.wav)。6.23 秒起对比“一”和“七”，24.16 秒起听“落下了”。[停顿实验](docs/READING.md)、[跨模型重建](docs/BRIDGE.md)和[新增稳音训练](docs/REFINER.md)保留了逐句数据。
 
+## 试用 R3.3
+
+双击 **`start_r33.bat`** 试用微调过的 32 kHz 解码器。先[听四句对照](examples/r33_compare.wav)，每句依次为 R3.1、R3.2、R3.3。72 句复测中，R3.3 的周期微扰和振幅微扰下降，声纹相似度提高，自动音质评分略降。默认入口仍使用 R3.1。
+
+[用法、试听时间表与结果](docs/R33.md) · [逐句数据](docs/r33-held.csv) · [第五至七轮训练进度](docs/DECODER.md)
+
 ## 换用双模型朗读
 
 计数、重复词或尾字容易错读时，可用 [双模型命令行](docs/DUAL.md) 再读一遍。先[听四句对照](examples/dual_reading.wav)。这条路径需要额外安装 CosyVoice 3 朗读资源，支持完整或短参考，也可加用 R3.2 稳音和声码器。
@@ -26,7 +32,7 @@
 
 双击 **`start_r32.bat`**，输入中文，先用默认的较强稳音。R3.2 增加一个训练过的自适应稳音网络，另可在网页选择 BigVGAN 重建波形。两者可分别开关。要比较颤音，固定种子听同一句的句尾。要比较电音，留意元音的硬边和气声是否自然。
 
-[如何使用与复测结果](docs/R32.md) · [听同一句三个版本](examples/r32_compare.wav) · [本地试听页](docs/LISTEN.md) · [训练中的 32 kHz 解码器](docs/DECODER.md)
+[如何使用与复测结果](docs/R32.md) · [听同一句三个版本](examples/r32_compare.wav) · [本地试听页](docs/LISTEN.md) · [32 kHz 解码器训练记录](docs/DECODER.md)
 
 ## R3.1 的变化
 
@@ -38,6 +44,7 @@
 
 | 配置 | 语义模型 S1 | 声学模型 S2 | 默认参考录音 |
 | --- | --- | --- | --- |
+| **R3.3，试用** | [共用 R3 第 6 轮](models/r3/aemeathR3-e6.ckpt) | [MX3](models/r31/aemeathR31Pro.pth) ＋ [SG2](models/r32/refiner.safetensors) ＋ [解码器增量](models/r33/decoder.safetensors) | [story_301.wav](models/reference/story_301.wav) |
 | **R3.2，试用** | [共用 R3 第 6 轮](models/r3/aemeathR3-e6.ckpt) | [共用 MX3](models/r31/aemeathR31Pro.pth) ＋ [SG2](models/r32/refiner.safetensors) | [story_301.wav](models/reference/story_301.wav) |
 | **R3.1，默认** | [共用 R3 第 6 轮](models/r3/aemeathR3-e6.ckpt) | [v2Pro MX3](models/r31/aemeathR31Pro.pth) | [story_301.wav](models/reference/story_301.wav) |
 | R3 | [第 6 轮](models/r3/aemeathR3-e6.ckpt) | [v2Pro 第 12 轮](models/r3/aemeathR3Pro_e12_s480.pth) | [story_301.wav](models/reference/story_301.wav) |

@@ -88,6 +88,13 @@
       "size_bytes": 678216,
       "sha256": "514abb38502dafd9ad015c69c7faa8f8a578fb7b5794cd7de2fea265e2b7fe15",
       "recipe": "SG2"
+    },
+    {
+      "path": "models/r33/decoder.safetensors",
+      "type": "decoder",
+      "size_bytes": 3026208,
+      "sha256": "0d973eabf4199b0e45c61b26613e6db1bedbd6cba174b26ee3aa12bc5fbe3865",
+      "recipe": "repair05"
     }
   ],
   "training": {
@@ -162,6 +169,13 @@
       "sovits": "models/r31/aemeathR31Pro.pth",
       "reference": "models/reference/story_301.wav",
       "refiner": "models/r32/refiner.safetensors"
+    },
+    "r33": {
+      "gpt": "models/r3/aemeathR3-e6.ckpt",
+      "sovits": "models/r31/aemeathR31Pro.pth",
+      "reference": "models/reference/story_301.wav",
+      "refiner": "models/r32/refiner.safetensors",
+      "decoder": "models/r33/decoder.safetensors"
     }
   },
   "training_r2": {

@@ -16,7 +16,7 @@ git lfs pull
 py -3.11 scripts/verify_models.py
 ```
 
-已有仓库可以在项目根目录运行 `git pull --ff-only`、`git lfs pull`，再运行校验脚本。它会核对 R3.2、R3.1、R3、R2、E20 的权重和参考录音，另验两版共享的语气文件。只检查 R3.1 可加 `--profile r31`。只检查 R3.2 可加 `--profile r32`。R3.1 复用 `models/r3/` 下的语义权重。如果权重只有一百多字节，请检查 Git LFS。
+已有仓库可以在项目根目录运行 `git pull --ff-only`、`git lfs pull`，再运行校验脚本。它会核对 R3.3、R3.2、R3.1、R3、R2、E20 的权重和参考录音，另验三版共享的语气文件。只检查 R3.1 可加 `--profile r31`。只检查 R3.2 可加 `--profile r32`。R3.1 复用 `models/r3/` 下的语义权重。如果权重只有一百多字节，请检查 Git LFS。
 
 ## 2. 准备 Python 环境
 
@@ -61,7 +61,7 @@ AemeathVoice_Portable/
 
 启动器优先使用 `.venv`，其次查找便携 Python，最后调用 `py -3.11`。首次加载需等待一段时间。打开 [控制台](http://127.0.0.1:9880/) 输入一句中文，在 [健康检查](http://127.0.0.1:9880/health) 确认 `model` 为 `aemeath-r31-s1e6-mx3`、`reference` 为 `story_301.wav`。
 
-自动模式下，若只下载了 R3 的完整权重和参考录音，可以继续使用 R3。试用 [R3.2](R32.md) 可双击 `start_r32.bat`，它共用 R3 语义权重、R3.1 声学权重和语气文件，需要安装 `safetensors`。额外的 BigVGAN 仅在选择重建波形时使用。试用[双模型朗读](DUAL.md)需另外安装 `requirements-dual.txt` 和约 3.44 GB 的朗读资源。要固定版本，双击 `start_r31.bat` 或加 `--r31` 指定 R3.1。使用 `start_r3.bat` 或 `--r3` 启动原版 R3。
+自动模式下，若只下载了 R3 的完整权重和参考录音，可以继续使用 R3。试用 [R3.3](R33.md) 可先运行 `python scripts/verify_models.py --profile r33`，再双击 `start_r33.bat`。R3.3 在 R3.2 的依赖上增加仓库内的解码器增量。试用 [R3.2](R32.md) 可双击 `start_r32.bat`，它共用 R3 语义权重、R3.1 声学权重和语气文件，需要安装 `safetensors`。额外的 BigVGAN 仅在选择重建波形时使用。试用[双模型朗读](DUAL.md)需另外安装 `requirements-dual.txt` 和约 3.44 GB 的朗读资源。要固定版本，双击 `start_r31.bat` 或加 `--r31` 指定 R3.1。使用 `start_r3.bat` 或 `--r3` 启动原版 R3。
 
 按 `Ctrl+C` 关闭服务。R2 可用 `start_r2.bat` 或 `--r2` 启动，E20 可用 `start_e20.bat` 或 `--original` 启动。若端口被占用，可加 `--port 9881`。
 

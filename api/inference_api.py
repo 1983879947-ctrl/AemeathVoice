@@ -206,6 +206,10 @@ def init_model():
                 PROFILE.refiner, PROFILE.refiner_sha256, PROFILE.correction,
                 next(vq_model.parameters()).device
             )
+        if PROFILE.decoder is not None:
+            from inference import vq_model
+            from aemeath_decoder import apply_decoder
+            apply_decoder(vq_model.dec, PROFILE)
         from tools.i18n.i18n import I18nAuto
         _tts_model = get_tts_wav
         _i18n = I18nAuto()
@@ -280,6 +284,7 @@ async def health():
         "version": PROFILE.version,
         "variant": PROFILE.variant,
         "acoustic_correction": PROFILE.refiner is not None,
+        "decoder_update": PROFILE.decoder is not None,
         "bigvgan": vocoder,
         "web_vocoder": "bigvgan" if vocoder and os.environ.get("AEMEATH_WEB_VOCODER") == "bigvgan" else "original",
         "sampling": PROFILE.sampling,
@@ -318,7 +323,7 @@ def resolve_reference(ref_audio_path=None, prompt_text=None):
         "basic_121068.wav": "世界由我守护。目标揭露",
     }
     if Path(ref_audio).name not in known_prompts:
-        for key in (("r31", "r3") if PROFILE.variant in ("r31", "r32") else ("r3",)):
+        for key in (("r31", "r3") if PROFILE.variant in ("r31", "r32", "r33") else ("r3",)):
             info = r3_info(MODELS_DIR, key)
             if info:
                 known_prompts.setdefault(info["reference"], info["transcript"])
@@ -410,6 +415,7 @@ async def tts(req: TTSRequest):
                 "X-Drafts": str(req.drafts),
                 "X-Stability": stability,
                 "X-Vocoder": req.vocoder,
+                "X-Decoder-Update": "1" if PROFILE.decoder is not None else "0",
                 "X-Acoustic-Correction": "1" if PROFILE.refiner is not None and stability != "off" else "0",
                 "X-Delivery": "default" if delivery_status.get("fallback") else req.delivery,
                 "X-Delivery-Fallback": "1" if delivery_status.get("fallback") else "0",

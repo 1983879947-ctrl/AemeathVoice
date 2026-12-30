@@ -40,3 +40,9 @@ python scripts/summarize_paired.py docs/bigvgan.csv --reference SG2
 ```
 
 [直接训练 32 kHz 波形解码器](DECODER.md) · [其他声码器和频段实验](RESYNTHESIS.md) · [稳音网络训练](REFINER.md)
+
+## 尝试保留高频细节
+
+[32 kHz 高频对照](detail-32k.csv)固定 40 句和种子 17，含 8 种处理和 3 组基准，共 440 条。D0、D1 从 MX3 出发，D2 至 D5 先加 SG2，再将原输出高频与外部声码器低频合并。D0、D2 在 9.4 kHz 附近过渡，D1、D3 对摩擦音下调 8.2 kHz 的过渡点。D4、D5 另试 9.6 kHz、6 kHz 起点。D6、D7 分别在 SG2 和 MX3 原始波形上微调频带增益。
+
+D2 与 D3 的周期微扰分别为 1.954% 和 1.952%，UTMOS 为 2.997 和 2.992。只测了一个种子，差异也很小。这组混合处理未加入启动入口。

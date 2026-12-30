@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description="核对角色权重和默认参考录音的 SHA-256")
-    parser.add_argument("--profile", choices=["r32", "r31", "r3", "r2", "original", "all"], default="all")
+    parser.add_argument("--profile", choices=["r33", "r32", "r31", "r3", "r2", "original", "all"], default="all")
     profile = parser.parse_args().profile
     manifest = json.loads((ROOT / "models/MANIFEST.json").read_text(encoding="utf-8"))
     files = {item["path"]: item for item in manifest["files"]}
@@ -37,7 +37,7 @@ def main():
                 errors.append(f"SHA-256 不符 {path}")
             else:
                 print(f"OK  {path}")
-    for name in ("r31", "r32"):
+    for name in ("r31", "r32", "r33"):
         if profile not in ("all", name) or name not in manifest["profiles"]:
             continue
         folder = ROOT / "models" / name

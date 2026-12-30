@@ -1,0 +1,43 @@
+{
+  "base": "r31",
+  "base_sha256": "74ab8bc755ad458d19817e936590c0f27baec432aabd70d59bbfe9842b0a9a82",
+  "type": "EMA decoder delta relative to unmodified MX3",
+  "settings": {
+    "name": "repair06",
+    "steps": 4200,
+    "save": 525,
+    "batch": 2,
+    "frames": 69,
+    "stages": 3,
+    "lr": 1.6e-05,
+    "seed": 6192,
+    "real_frac": 0.68,
+    "guide": 0.65,
+    "real": 1.16,
+    "critic": 0.37,
+    "speaker": 0.3,
+    "pitch": 0.32,
+    "tones": 0.42,
+    "anchor": 1.12,
+    "ema": 0.987,
+    "harmonic": 0.46,
+    "level": 0.03,
+    "zoom": 1.9,
+    "resume": "models/r33/decoder.safetensors",
+    "smoke": false
+  },
+  "snapshots": [
+    {
+      "step": 3675,
+      "file": "decoder-3675.safetensors",
+      "sha256": "7902217cf39ed914a144646dda0c11563648717874e897244a1363ec5bb58f6c",
+      "bytes": 3026208
+    },
+    {
+      "step": 4200,
+      "file": "decoder-4200.safetensors",
+      "sha256": "9a898144084bd1a5ed6c287f354d4ab9ed0f3810e8db442e179d43fe6e178c0f",
+      "bytes": 3026208
+    }
+  ]
+}

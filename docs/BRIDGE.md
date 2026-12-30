@@ -105,3 +105,9 @@ FR 沿用 BR 的第一轮校正参数。FV、F4T、FPT 使用第三轮第 2,520 
 **仍有明显缺点**　种子 42 的“一、二、三、四，刚好够我们分。”在 R3.1 下开头像“七”，FS 读回了“一”，但数字之间频繁吸气。种子 17 的“是你呀，吓了我一跳！”在 FS、FV 下句首有两次短气声。这些情况会影响节奏和还原度。所有对比都复用了开发台词，不能代替对未参与选择的新句测试。
 
 `python scripts/summarize_paired.py docs/bridge-flow.csv --reference r31` 可重算差异。
+
+## 更换朗读参考后的对照
+
+固定 40 句开发台词和两个种子。[朗读参考表](reading-prompts.csv)含 10 组设置和 3 组基准，共 1,040 条。base 使用完整的 story_301，compact、tail、plain、short 尝试不同剪裁或停顿。sun 使用 story_153，sunlite、first 使用它的不同选段，quiet 和 recall 使用另外两段对白。声学参考固定，避免同时改变两个条件。
+
+[跨模型结果](bridge-reading.csv)含 7 组设置和 3 组基准，共 800 条。SUN、SUN2、SUNL 分别测试原设置、加入 SG2、降低噪声并改用适中稳音。LITE、FIRST、QUIET、RECALL 取相应朗读参考的结果再重建。FIRST 的两套转写差异为 14 / 17，R3.1 为 19 / 24，剧情 CAM++ 从 .8322 降到 .8233。SUN2 的周期微扰为 1.914%，两套转写差异为 20 / 12。变更参考会同时影响音色和读字，现有[双模型入口](DUAL.md)保持原配置。

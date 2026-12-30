@@ -1,6 +1,6 @@
 # HTTP API
 
-[安装](INSTALLATION.md)完成后，在仓库根目录运行 `.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py`。默认仅监听 `127.0.0.1:9880`。完整安装后默认加载 R3.1。可加 `--r32` 试用 [R3.2](R32.md)，`--r31` 明确指定 R3.1，`--r3` 明确指定 R3，`--r2` 选择 R2 或 `--original` 选择 E20，或加 `--port 9881` 修改端口。服务没有鉴权，建议仅在本机使用。
+[安装](INSTALLATION.md)完成后，在仓库根目录运行 `.\.venv\Scripts\python.exe scripts/launch_aemeath_api.py`。默认仅监听 `127.0.0.1:9880`。完整安装后默认加载 R3.1。可加 `--r33` 试用 [R3.3](R33.md)，`--r32` 试用 [R3.2](R32.md)，`--r31` 明确指定 R3.1，`--r3` 明确指定 R3，`--r2` 选择 R2 或 `--original` 选择 E20，或加 `--port 9881` 修改端口。服务没有鉴权，建议仅在本机使用。
 
 ## 生成一段中文语音
 
@@ -73,7 +73,7 @@ R3.1 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版
 | `prompt_language` | `zh` | 参考录音语言 |
 | `seed` | `-1` | 随机生成。也可指定 0 至 4294967295 的整数用于同机重复生成 |
 | `vocoder` | `"original"` | R3 系列中文可选 `"bigvgan"`，需要预先安装声码器 |
-| `delivery` | `"default"` | R3.2 和 R3.1 中文使用默认参考时支持 `"calm"` 平静、`"bright"` 轻快 |
+| `delivery` | `"default"` | R3.3、R3.2 和 R3.1 中文使用默认参考时支持 `"calm"` 平静、`"bright"` 轻快 |
 | `stability` | `"strong"` | R3 系列中文可选 `"off"`、`"light"`、`"balanced"` 或 `"strong"`。省略时沿用模型默认设置 |
 | `drafts` | `1` | 1 至 4。大于 1 时需要 R3 系列中文服务和[本地校对模型](REVIEW.md) |
 | `top_k` | `20` | 采样候选数 |
@@ -86,7 +86,9 @@ R3.1 在 CUDA 上就绪时的 `/health` 示例，`version` 表示 GPT-SoVITS 版
 
 `/health` 的 `deliveries` 列出额外可选语气。示例请求体为 `{"text":"今天想和你分享一个小秘密。","delivery":"calm","seed":17}`。`X-Delivery` 为实际语气。预设连续生成异常时，服务会从原始种子改用默认语气重新合成整条请求，`X-Delivery-Fallback` 为 `1`，其余成功请求为 `0`。自定义参考或非中文合成请使用 `default`。[听三种语气](R31_DELIVERY.md)。
 
-R3.2 的 `/health` 中 `acoustic_correction` 为 `true`。成功请求响应头 `X-Acoustic-Correction` 为 `1` 时使用了自适应稳音，`stability` 设为 `off` 会同时关闭两级稳音。`/health` 中 `bigvgan` 表示本机可用性，`web_vocoder` 是网页初始值。API 省略 `vocoder` 时使用原始波形，响应头 `X-Vocoder` 返回实际选择。未安装时指定 `"bigvgan"` 会返回 422。可用 `{"text":"我们回去吧。","seed":17,"vocoder":"bigvgan"}` 测试。
+R3.3 的 `/health` 中 `decoder_update` 为 `true`，成功返回音频时 `X-Decoder-Update` 为 `1`。关闭稳音仍保留解码器增量。
+
+R3.3 和 R3.2 的 `/health` 中 `acoustic_correction` 为 `true`。成功请求响应头 `X-Acoustic-Correction` 为 `1` 时使用了自适应稳音，`stability` 设为 `off` 会同时关闭两级稳音。`/health` 中 `bigvgan` 表示本机可用性，`web_vocoder` 是网页初始值。API 省略 `vocoder` 时使用原始波形，响应头 `X-Vocoder` 返回实际选择。未安装时指定 `"bigvgan"` 会返回 422。可用 `{"text":"我们回去吧。","seed":17,"vocoder":"bigvgan"}` 测试。
 
 `X-Stability` 返回实际使用的音高稳定档位。`/health` 中的 `stability` 是模型默认值，`web_stability` 是网页初始值。旧版模型的 `web_stability` 为 `null`。非中文请求和旧模型仅支持关闭。示例请求体为 `{"text":"今天的风很温柔。","seed":17,"stability":"balanced"}`。详见[同种子对比](STABILITY.md)。
 
